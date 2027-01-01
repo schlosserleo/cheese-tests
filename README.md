@@ -32,7 +32,7 @@ scripts/github.sh pictures 53081675459 /tmp/pictures
 - The pictures are in the artifacts of the run, `play-1-windows-macos-host` and so on.
 - The two sides send each other the invitation as a git object under `refs/mail/`, see `drive/mail.py`.
 
-**Looking at one page.** Make a branch whose name begins with `run/`, with `walk/steps.txt` (the steps are explained in `drive/walk.py`), a `walk/start.db` if the app should not start empty, and the wishes in `plan.env`. Then the tours do these steps instead of every page.
+**Looking at one page.** Make a branch whose name begins with `run/`, with `walk/steps.txt` (the steps are explained in `drive/walk.py`), a `walk/start.db` if the app should not start empty, and the wishes in `plan.env`. Then the tours do these steps instead of every page. The same way shows an update: `CHEESE=release:v0.15.1`, steps up to "Restart cheese", then `follow` (Windows).
 
 **The pages of the Android app without a phone.** "Android pages", "Run workflow", or a branch whose name begins with `pages/` and a `pages.env` with `CHEESE=` and `TESTS=`. That runs the tests in `apps/android` of cheese, which draw every page and check it for accessibility. The pictures are in the artifact `pages`.
 
