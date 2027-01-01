@@ -17,6 +17,8 @@ case "$1-$2" in
     command -v cargo-ndk >/dev/null || cargo install --quiet --locked cargo-ndk ;;
   android-run)
     sdk="${ANDROID_HOME:?}"; tools="$sdk/cmdline-tools/latest/bin"; image="system-images;android-36;google_apis;x86_64"
+    # Otherwise the two tools look for the phone in different folders.
+    export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
     sudo chmod 666 /dev/kvm
     (yes || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools >/dev/null
     echo no | "$tools/avdmanager" create avd --force --name phone --package "$image" --device pixel_7 >/dev/null
