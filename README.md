@@ -10,6 +10,7 @@ The tests find buttons by what a screen reader would read out, type and click mo
 |---|---|
 | `tour` | starts for the first time, opens every page from the start page, takes pictures, closes the window |
 | `computer` | downloads Stockfish from inside the app, plays six moves, resigns, has the game analyzed |
+| `walk` | does what `walk/steps.txt` says, line by line, and takes pictures. For looking at a new page on a system that is not here |
 | `friend` | one app invites, the other one joins with the code. They play a game with castling, taking in passing, a promotion and mate. Both have to save the same game |
 
 Tricks for `friend`, each at a fixed move: `takeback` (a move is taken back), `close` (the guest closes the app and comes back), `kill` (the app of the host crashes and comes back), `cut` (the network of the guest is gone until both have noticed), `blink` (it is gone for eight seconds).
@@ -30,6 +31,12 @@ scripts/github.sh pictures 53081675459 /tmp/pictures
 - The first build of a version takes up to 15 minutes, on Windows the longest. The same version again starts at once.
 - The pictures are in the artifacts of the run, `play-1-windows-macos-host` and so on.
 - The two sides send each other the invitation as a git object under `refs/mail/`, see `drive/mail.py`.
+
+**Looking at one page.** Make a branch whose name begins with `run/`, with `walk/steps.txt` (the steps are explained in `drive/walk.py`), a `walk/start.db` if the app should not start empty, and the wishes in `plan.env`. Then the tours do these steps instead of every page.
+
+**The pages of the Android app without a phone.** "Android pages", "Run workflow", or a branch whose name begins with `pages/` and a `pages.env` with `CHEESE=` and `TESTS=`. That runs the tests in `apps/android` of cheese, which draw every page and check it for accessibility. The pictures are in the artifact `pages`.
+
+Before you cancel a run, look whose branch it is on. Several people and agents work here at the same time.
 
 ## On your own Linux computer
 

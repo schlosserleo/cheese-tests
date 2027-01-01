@@ -119,10 +119,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: 'app-${{ matrix.system }}' }
       - run: tar -xzf app.tar.gz && scripts/packages.sh ${{ matrix.system }} run
-      - name: Every page
-        run: scripts/run.sh ${{ matrix.system }} tour
+      - name: Every page, or what walk/steps.txt says
+        run: |
+          if [ -f walk/steps.txt ]; then
+            scripts/run.sh ${{ matrix.system }} walk
+          else
+            scripts/run.sh ${{ matrix.system }} tour
+          fi
       - name: A game against Stockfish
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('walk/steps.txt') == '' }}
         run: scripts/run.sh ${{ matrix.system }} computer --data data-computer --pictures pictures/computer
       - uses: actions/upload-artifact@v4
         if: always()
