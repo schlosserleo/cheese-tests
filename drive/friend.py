@@ -46,11 +46,24 @@ class Side:
             return rows[0][0].split("\n")[2].split()
         return None
 
+    def is_over(self, steps):
+        """The mate may come so fast that the running game is gone before anybody looks."""
+        played = []
+        for step in steps:
+            if step == "-1":
+                played.pop()
+            else:
+                played.append(step)
+        rows = self.app.query("SELECT moves FROM played_game ORDER BY id DESC LIMIT 1")
+        return len(played) >= len(GAME) - 1 and bool(rows) and rows[0][0].split()[:len(played)] == played
+
     def wait_steps(self, steps, what):
         """The other side may already be further."""
         def there():
             now = self.steps()
-            return now is not None and now[:len(steps)] == steps
+            if now is None:
+                return self.is_over(steps)
+            return now[:len(steps)] == steps
         try:
             self.app.wait(there, self.patience, what)
         except NotThere as error:
