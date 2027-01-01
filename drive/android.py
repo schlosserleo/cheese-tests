@@ -97,9 +97,13 @@ class AndroidApp(App):
         self.tap((left + right) // 2, (top + bottom) // 2)
 
     def fill_element(self, element, text):
+        """All at once, as if pasted. Typed letters get lost when there are many."""
         self.press_element(element)
         time.sleep(0.5)
-        self.type(text)
+        field = self.eyes(className="android.widget.EditText")
+        field.set_text(text)
+        if (now := field.get_text()) != text:
+            raise OSError(f"the field says {now} instead of {text}")
 
     def key(self, name):
         adb("shell", "input", "keyevent", KEYS.get(name, name))
