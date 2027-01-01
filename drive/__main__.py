@@ -15,7 +15,7 @@ SYSTEMS = {"gnome": ("atspi", "LinuxApp"), "plasma": ("atspi", "PlasmaApp"),
 
 def main():
     parser = argparse.ArgumentParser(prog="drive", description=__doc__)
-    parser.add_argument("what", choices=["friend", "tour", "look"])
+    parser.add_argument("what", choices=["friend", "tour", "computer", "look"])
     parser.add_argument("side", nargs="?", choices=["host", "guest"])
     parser.add_argument("--system", required=True, choices=SYSTEMS)
     parser.add_argument("--program", required=True, help="the app, for Android the package name")
@@ -39,6 +39,9 @@ def main():
             network = Network(arguments.network) if arguments.network else None
             Side(app, mail.room(arguments.mail), arguments.side == "host", arguments.patience, tricks,
                  network).run()
+        elif arguments.what == "computer":
+            from .computer import computer
+            computer(app)
         elif arguments.what == "tour":
             from .tour import tour
             tour(app)

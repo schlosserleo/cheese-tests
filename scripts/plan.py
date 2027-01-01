@@ -22,8 +22,8 @@ def commit(name):
     return found[0][0] if found else name
 
 
-pairs = os.environ.get("PAIRS", "").split()
-tours = os.environ.get("TOURS", "").split()
+pairs = os.environ.get("PAIRS", "").replace("none", "").split()
+tours = os.environ.get("TOURS", "").replace("none", "").split()
 sides = []
 for number, pair in enumerate(pairs):
     for side, system in zip(("host", "guest"), pair.split("-"), strict=True):
