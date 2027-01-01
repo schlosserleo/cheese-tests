@@ -1,6 +1,7 @@
 """A game against Stockfish: download it from inside the app, play some moves, give up and have the
 game analyzed."""
 import random
+import re
 
 import chess
 
@@ -35,10 +36,12 @@ def computer(app):
     dice = random.Random(3)
     done = 0
     while done < MOVES:
-        # The app saves the color with the first move. Whoever is White moves first.
         app.wait(lambda: app.sees("Your move") or app.sees("Stockfish plays") or app.sees("Stockfish:"), 60,
                  "the own turn")
         moves, color = game(app)
+        if not moves:
+            # The app only saves the game with the first own move. Stockfish may have begun.
+            moves = re.findall(r"Stockfish(?: plays|:) ([^ ]+?)\.?(?: |$)", "\n".join(app.texts()), re.M)[:1]
         board = chess.Board()
         for san in moves:
             board.push_san(san)
