@@ -23,7 +23,7 @@ case "$1-$2" in
     echo "$sdk/platform-tools" >> "${GITHUB_PATH:-/dev/null}"
     nohup "$sdk/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
       -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-    "$sdk/platform-tools/adb" wait-for-device
+    timeout 300 "$sdk/platform-tools/adb" wait-for-device || { cat emulator.log; exit 1; }
     for _ in $(seq 180); do
       [ "$("$sdk/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2
     done
