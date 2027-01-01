@@ -26,7 +26,7 @@ scripts/github.sh log 164373296510                                      # what o
 scripts/github.sh pictures 53081675459 /tmp/pictures
 ```
 
-- The fourth word after `start` is the version: a branch, a tag or a commit, without it `master`. `release:v1.0.0` takes the finished packages of that release (GNOME, Windows, macOS). The third one are the tricks.
+- The fourth word after `start` is the version: a branch, a tag or a commit with all its 40 letters, without it `master`. `release:v1.0.0` takes the finished packages of that release (GNOME, Windows, macOS). The third one are the tricks.
 - The games name the host first. The systems are `gnome`, `plasma`, `windows`, `macos` and `android`. `none` leaves out the pairs or the tours.
 - The first build of a version takes up to 15 minutes, on Windows the longest. The same version again starts at once.
 - The pictures are in the artifacts of the run, `play-1-windows-macos-host` and so on.
