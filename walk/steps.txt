@@ -1,23 +1,29 @@
-names
+size 1200 800
 shot start
-press Settings
-shot settings-1
 names
-show Hide the pieces…
-shot settings-2
-key Escape
+key ctrl+,
+wait 1
+shot settings
+names
+press Brown
+press Merida
+wait 0.5
+shot settings-changed
+key ctrl+w
 press Open: Statistics
 wait 2
 shot statistics
 names
+over Course of your rating
+shot rating-over
 press Back
 press Open: Analysis board
 wait 1
 shot analysis
-names
 draw e2 e4
 draw g1 f3
 draw d4 d4
+wait 0.5
 shot arrows
 type Nf3
 wait 1
@@ -26,15 +32,22 @@ type e
 shot typing
 key Escape
 key ctrl+c
-shot copied
 key ctrl+shift+c
-wait 0.5
-shot picture-copied
 key ctrl+z
 wait 1
 shot undone
 names
-press Set up a position…
+key ctrl+v
 wait 1
-shot setup
+shot pasted
+names
+press Clear the board
+drag White king e1
+drag Black king e8
+wait 0.5
+shot dragged
+press White queen
+tap d1
+wait 0.5
+shot queen
 names

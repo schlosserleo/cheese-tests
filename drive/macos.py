@@ -11,6 +11,9 @@ from AppKit import NSApplicationActivateIgnoringOtherApps, NSRunningApplication
 from .app import App, Element
 
 CODES = {"Return": 36, "Escape": 53, "BackSpace": 51, "Left": 123, "Right": 124, "Home": 115, "End": 119}
+#: Where these letters are on the keyboard, for those pressed together with other keys.
+LETTERS = {"a": 0, "s": 1, "f": 3, "z": 6, "c": 8, "v": 9, ",": 43}
+HELD = {"ctrl": Quartz.kCGEventFlagMaskCommand, "shift": Quartz.kCGEventFlagMaskShift}
 FIELDS = {"AXTextField", "AXTextArea"}
 #: How the presenter arranges what is around the squares (crates/presenter/src/arrangement.rs).
 EDGE, NAMES = 12, 28
@@ -91,20 +94,58 @@ class MacApp(App):
             app.activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
             time.sleep(0.5)
 
-    def post(self, code, text=None):
+    def post(self, code, text=None, flags=0):
         for is_down in (True, False):
             event = Quartz.CGEventCreateKeyboardEvent(None, code, is_down)
             if text is not None:
                 Quartz.CGEventKeyboardSetUnicodeString(event, len(text), text)
+            if flags:
+                Quartz.CGEventSetFlags(event, flags)
             Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
             time.sleep(0.02)
 
     def key(self, name):
         self.front()
+        *held, name = name.split("+") if len(name) > 1 else [name]
+        flags = 0
+        for one in held:
+            flags |= HELD[one]
         if name in CODES:
-            self.post(CODES[name])
+            self.post(CODES[name], flags=flags)
         else:
-            self.post(0, name)
+            self.post(LETTERS.get(name, 0), name, flags)
+
+    def show(self, element):
+        ax.AXUIElementPerformAction(element.handle, "AXScrollToVisible")
+
+    def middle(self, element):
+        _, corner = ax.AXValueGetValue(read(element.handle, "AXPosition"), ax.kAXValueCGPointType, None)
+        _, size = ax.AXValueGetValue(read(element.handle, "AXSize"), ax.kAXValueCGSizeType, None)
+        return corner.x + size.width / 2, corner.y + size.height / 2
+
+    def drag(self, start, end, button="Left"):
+        mouse = getattr(Quartz, f"kCGMouseButton{button}")
+        kinds = [getattr(Quartz, f"kCGEvent{button}Mouse{what}") for what in ("Down", "Dragged", "Up")]
+        places = [(start[0] + (end[0] - start[0]) * i / 10, start[1] + (end[1] - start[1]) * i / 10)
+                  for i in range(11)]
+        steps = [(Quartz.kCGEventMouseMoved, start), (kinds[0], start), *[(kinds[1], one) for one in places],
+                 (kinds[2], end)]
+        for kind, place in steps:
+            Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateMouseEvent(None, kind, place, mouse))
+            time.sleep(0.05)
+            if kind == kinds[1] and place == places[7]:
+                self.shot("dragging")
+
+    def draw(self, start, end):
+        self.drag(start, end, "Right")
+
+    def point_at(self, place):
+        event = Quartz.CGEventCreateMouseEvent(None, Quartz.kCGEventMouseMoved, place, Quartz.kCGMouseButtonLeft)
+        Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
+
+    def resize(self, width, height):
+        size = ax.AXValueCreate(ax.kAXValueCGSizeType, Quartz.CGSizeMake(width, height))
+        ax.AXUIElementSetAttributeValue(self.window(), "AXSize", size)
 
     def type(self, text):
         self.front()
