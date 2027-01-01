@@ -166,3 +166,15 @@ jobs:
             data/log.txt
             emulator.log
             logcat.txt
+
+  # The messages of the games are of no use to anybody afterwards.
+  clean:
+    needs: [plan, play]
+    if: ${{ always() && needs.plan.outputs.sides != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git ls-remote origin "refs/mail/${{ github.run_id }}-*" | cut -f2 | sed 's/^/:/' |
+            xargs --no-run-if-empty git push -q origin
