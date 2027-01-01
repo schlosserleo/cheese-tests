@@ -1,0 +1,21 @@
+wait 6
+names
+shot old
+press View new cheese version
+names
+shot offered
+press Download new version
+wait 45
+names
+shot ready
+press Restart cheese
+follow
+wait 8
+names
+shot new
+press Analyze
+names
+shot analyze
+press Open: Games
+names
+shot games
