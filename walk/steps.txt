@@ -1,0 +1,37 @@
+key ctrl+,
+wait 1
+over Show possible moves
+scroll 4
+shot scrolled
+scroll 30
+shot scrolled-end
+key ctrl+w
+wait 1
+press Open: Analysis board
+wait 1
+press Other position…
+wait 1
+press Clear the board
+drag White King e1
+wait 1
+shot at-once
+press Starting position
+press Clear the board
+drag White King e1
+wait 1
+shot at-once-again
+press Starting position
+wait 2
+press Clear the board
+wait 2
+drag White King e1
+wait 1
+shot later
+press Starting position
+press Clear the board
+drag Black King e8
+wait 1
+shot black-at-once
+drag White King e1
+wait 1
+shot white-second
