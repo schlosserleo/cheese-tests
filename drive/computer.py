@@ -64,7 +64,8 @@ def computer(app):
     app.wait(lambda: app.query("SELECT moves FROM played_game"), 30, "the finished game in the database")
     app.shot("resigned")
     app.press("Analyze game")
-    app.wait(lambda: app.sees("Accuracy") or app.sees("accuracy"), 240, "the analysis")
+    app.wait(lambda: any(text.startswith("Accuracy") for text in app.texts()) and not app.sees("Checking position"),
+             240, "the analysis")
     app.shot("analysis")
     app.log(f"analysis: {app.texts()}")
     app.close()
