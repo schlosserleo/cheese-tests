@@ -5,9 +5,8 @@ press Merida
 wait 0.5
 show Lilac
 shot settings
-key Escape
+key ctrl+w
 wait 1
-shot after-settings
 press Open: Two players on this device
 wait 1
 shot numbers
