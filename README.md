@@ -1,6 +1,6 @@
 # cheese-tests
 
-Uses the apps of [cheese](https://git.twinkspace.org/Leo/cheese) the way a person does, on real machines with macOS, Windows, Linux and Android, and lets them play each other over the internet. Nobody has to be there. The code of cheese is not here, every run fetches and builds it.
+Uses the apps of [cheese](https://git.twinkspace.org/Leo/cheese) the way a person does, on real machines with macOS, Windows and Linux and in an Android emulator, and lets them play each other over the internet. Nobody has to be there. The code of cheese is not here, every run fetches and builds it.
 
 The tests find buttons by what a screen reader would read out, type and click moves, take a picture of every step, and compare it with what the app has written into its database.
 
