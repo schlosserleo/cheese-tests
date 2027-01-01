@@ -10,7 +10,7 @@ import xml.etree.ElementTree as tree
 
 import uiautomator2
 
-from .app import App, Element
+from .app import AREAS, App, Element
 
 PACKAGE = "org.twinkspace.cheese.debug"
 ACTIVITY = f"{PACKAGE}/org.twinkspace.cheese.MainActivity"
@@ -83,6 +83,14 @@ class AndroidApp(App):
         """The rows of a list are buttons here, and say what is in them after their title."""
         bare = name.removeprefix("Open: ")
         return [name, bare, f"{bare}, …", f"{bare}: …"]
+
+    def change_to(self, area):
+        """The area that is open already can't always be pressed."""
+        others = [one for one in AREAS if one != area]
+        self.wait(lambda: all(self.find(one) for one in others) or self.find(area), 20, "the areas")
+        self.settle()
+        if self.find(area) or not all(self.find(one) for one in others):
+            self.press(area)
 
     def ways(self, area):
         """Only what fits on the screen can be seen here, so the names have to be known."""
