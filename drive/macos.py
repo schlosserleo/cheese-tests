@@ -16,7 +16,7 @@ LETTERS = {"a": 0, "s": 1, "f": 3, "z": 6, "c": 8, "v": 9, "w": 13, ",": 43, "1"
 HELD = {"ctrl": (55, Quartz.kCGEventFlagMaskCommand), "shift": (56, Quartz.kCGEventFlagMaskShift)}
 FIELDS = {"AXTextField", "AXTextArea"}
 #: How the presenter arranges what is around the squares (crates/presenter/src/arrangement.rs).
-EDGE, NAMES = 12, 28
+EDGE, NAMES, BAR = 12, 28, 28
 
 
 def read(element, name):
@@ -76,6 +76,10 @@ class MacApp(App):
         _, size = ax.AXValueGetValue(read(element, "AXSize"), ax.kAXValueCGSizeType, None)
         # The element also covers an edge, the names above and below and the bar with the evaluation.
         width, height = size.width - 2 * EDGE, size.height - 2 * EDGE
+        side = height - 2 * NAMES
+        if abs(width - side - BAR) < 1:
+            return corner.x + EDGE, corner.y + EDGE + NAMES, side, side
+        # Up to 1.0.0 both were only there when needed, and the bar was on the left.
         for names in (NAMES, 0):
             side = height - 2 * names
             bar = max(round(side / 8 * 0.42), 22) + 6
