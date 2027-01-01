@@ -84,7 +84,50 @@ class WindowsApp(App):
 
     def key(self, name):
         self.front()
-        auto.SendKeys(NAMES.get(name, name))
+        *held, name = name.split("+") if len(name) > 1 else [name]
+        # Held keys stand in front of a group.
+        keys = "".join("{%s}" % one.capitalize() for one in held)
+        last = NAMES.get(name, name)
+        auto.SendKeys(f"{keys}({last})" if held else last, interval=0.05)
+
+    def show(self, element):
+        scroll = element.handle.GetPattern(auto.PatternId.ScrollItemPattern)
+        if scroll:
+            scroll.ScrollIntoView()
+
+    def middle(self, element):
+        box = element.handle.BoundingRectangle
+        return (box.left + box.right) // 2, (box.top + box.bottom) // 2
+
+    def draw(self, start, end):
+        self.pull(start, end, "Right")
+
+    def drag(self, start, end):
+        self.pull(start, end, "Left")
+
+    def pull(self, start, end, button):
+        """Moves the mouse as a hand does, with a picture on the way."""
+        kinds = auto.MouseEventFlag
+        width, height = auto.GetScreenSize()
+
+        def mouse(kind, place):
+            x, y = ((value * 65536 + size // 2) // size for value, size in zip(place, (width, height)))
+            auto.mouse_event(kinds.Move | kinds.Absolute | kind, int(x), int(y), 0, 0)
+            time.sleep(0.04)
+
+        mouse(0, start)
+        mouse(getattr(kinds, f"{button}Down"), start)
+        for part in range(11):
+            mouse(0, [a + (b - a) * part / 10 for a, b in zip(start, end)])
+            if part == 7:
+                self.shot("dragging")
+        mouse(getattr(kinds, f"{button}Up"), end)
+
+    def point_at(self, place):
+        auto.MoveTo(*place, moveSpeed=2)
+
+    def resize(self, width, height):
+        self.window().MoveWindow(0, 0, width, height)
 
     def type(self, text):
         self.front()

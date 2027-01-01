@@ -1,6 +1,7 @@
 """python -m drive friend host|guest --system gnome --program PATH --mail folder:/tmp/mail"""
 import argparse
 import importlib
+import pathlib
 import shutil
 import sys
 import traceback
@@ -17,7 +18,7 @@ def main():
     # Windows would not know every character of a page.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(prog="drive", description=__doc__)
-    parser.add_argument("what", choices=["friend", "tour", "computer", "look"])
+    parser.add_argument("what", choices=["friend", "tour", "computer", "look", "walk"])
     parser.add_argument("side", nargs="?", choices=["host", "guest"])
     parser.add_argument("--system", required=True, choices=SYSTEMS)
     parser.add_argument("--program", required=True, help="the app, for Android the package file")
@@ -27,6 +28,8 @@ def main():
     parser.add_argument("--patience", type=int, default=90, help="seconds until something counts as broken")
     parser.add_argument("--tricks", default="takeback,close,kill", help="also: cut and blink, with --network")
     parser.add_argument("--network", help="command that takes `off` or `on`, for the trick `cut`")
+    parser.add_argument("--walk", type=pathlib.Path, default=pathlib.Path("walk"),
+                        help="for walk: the folder with steps.txt, and start.db to begin with that")
     parser.add_argument("press", nargs="*", help="for look: what to press first")
     arguments = parser.parse_args()
     module, name = SYSTEMS[arguments.system]
@@ -44,6 +47,9 @@ def main():
         elif arguments.what == "computer":
             from .computer import computer
             computer(app)
+        elif arguments.what == "walk":
+            from .walk import walk
+            walk(app, arguments.walk)
         elif arguments.what == "tour":
             from .tour import tour
             tour(app)

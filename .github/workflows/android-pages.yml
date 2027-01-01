@@ -1,0 +1,59 @@
+# The tests of the Android app that need no phone: they draw every page into a picture. They run
+# here because they need the tools of Android, which are large. See apps/android/README.md there.
+name: Android pages
+run-name: Android pages ${{ inputs.cheese || 'pages.env' }}
+on:
+  workflow_dispatch:
+    inputs:
+      cheese:
+        description: Branch, tag or commit of cheese
+        default: master
+      tests:
+        description: Only these tests, for example *TourTest.theIconShowsTheKnight
+        default: ''
+  # The same without the button: a branch whose name begins with pages/, with the wishes in pages.env.
+  push:
+    branches: ['pages/**']
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wishes
+        env:
+          CHEESE: ${{ inputs.cheese }}
+          TESTS: ${{ inputs.tests }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            cat pages.env >> "$GITHUB_ENV"
+          else
+            printf '%s\n' "CHEESE=$CHEESE" "TESTS=$TESTS" >> "$GITHUB_ENV"
+          fi
+      - name: Get cheese
+        run: |
+          git clone -q --depth=1 --branch "$CHEESE" https://git.twinkspace.org/Leo/cheese.git cheese
+          git -C cheese log -1 --oneline
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.gradle/caches
+            cheese/target
+          key: pages-${{ hashFiles('cheese/Cargo.lock') }}
+      - name: Tools
+        run: scripts/packages.sh android build
+      - name: Draw the pages
+        run: |
+          cd cheese/apps/android
+          set -o noglob
+          only=()
+          for test in $TESTS; do only+=(--tests "$test"); done
+          ./gradlew --no-daemon --console=plain testDebugUnitTest "${only[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages
+          path: |
+            cheese/apps/android/app/build/pages
+            cheese/apps/android/app/build/reports/tests
