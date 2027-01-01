@@ -145,9 +145,13 @@ class AndroidApp(App):
     def query(self, sql):
         for part in ("", "-wal", "-journal"):
             copy = self.data / f"cheese.db{part}"
-            content = adb("exec-out", "run-as", PACKAGE, "sh", "-c",
-                          shlex.quote(f"cat files/cheese.db{part} 2>/dev/null"), text=False, check=False)
+            done = subprocess.run(["adb", "exec-out", "run-as", PACKAGE, "cat", f"files/cheese.db{part}"],
+                                  capture_output=True, timeout=60)
             copy.unlink(missing_ok=True)
-            if content:
-                copy.write_bytes(content)
+            # What goes wrong there is written to the same place as the content.
+            if done.stdout.startswith((b"cat:", b"run-as:")):
+                if not part:
+                    self.log(f"no database: {done.stdout[:200]}")
+            elif done.stdout:
+                copy.write_bytes(done.stdout)
         return super().query(sql)

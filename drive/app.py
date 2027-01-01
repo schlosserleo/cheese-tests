@@ -248,7 +248,9 @@ class App:
         connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=5)
         try:
             return connection.execute(sql).fetchall()
-        except sqlite3.OperationalError:
+        except sqlite3.OperationalError as error:
+            if "no such table" not in str(error):
+                self.log(f"the database does not answer: {error}")
             return []
         finally:
             connection.close()
