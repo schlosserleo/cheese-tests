@@ -121,9 +121,8 @@ jobs:
       - run: tar -xzf app.tar.gz && scripts/packages.sh ${{ matrix.system }} run
       - name: Every page
         run: scripts/run.sh ${{ matrix.system }} tour
-      # Stockfish only comes with the package for phones, not with the one for the emulator.
       - name: A game against Stockfish
-        if: ${{ !cancelled() && matrix.system != 'android' }}
+        if: ${{ !cancelled() }}
         run: scripts/run.sh ${{ matrix.system }} computer --data data-computer --pictures pictures/computer
       - uses: actions/upload-artifact@v4
         if: always()

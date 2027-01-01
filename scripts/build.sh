@@ -9,10 +9,11 @@ case "$1" in
   macos) bash apps/macos/package.sh --trial; cp -R target/macos-package/trial/cheese/cheese.app ../app/ ;;
   windows) pwsh apps/windows/package.ps1 -Trial; cp -r target/windows-package/trial/cheese ../app/ ;;
   android)
-    # Only for the emulator. That also saves compiling Stockfish, which is only for phones.
-    sed -i 's/"debug" to listOf("arm64-v8a", "x86_64")/"debug" to listOf("x86_64")/' apps/android/app/build.gradle.kts
-    # The program for phones takes ten minutes to get as small as possible. Not needed here.
-    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
-    (cd apps/android && ./gradlew --quiet --no-daemon assembleDebug)
+    # Only for the emulator, and with a Stockfish for it. The one for phones takes ten minutes.
+    sed -i -e 's/"debug" to listOf("arm64-v8a", "x86_64")/"debug" to listOf("x86_64")/' \
+      -e 's/ARCH=arm64-universal/ARCH=x86-64-sse41-popcnt/' \
+      -e 's|"arm64-v8a/libstockfish.so"|"x86_64/libstockfish.so"|' apps/android/app/build.gradle.kts
+    git --no-pager diff --stat
+    (cd apps/android && ./gradlew --no-daemon --console=plain assembleDebug)
     cp apps/android/app/build/outputs/apk/debug/app-debug.apk ../app/cheese.apk ;;
 esac

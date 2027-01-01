@@ -18,9 +18,12 @@ def game(app):
 
 def download(app):
     app.press("Next")
-    app.press("Download Stockfish", "Download Stockfish…")
-    app.wait_for("is ready to use", 300)
-    app.shot("stockfish-ready")
+    if app.has_stockfish:
+        app.log("Stockfish is already there")
+    else:
+        app.press("Download Stockfish", "Download Stockfish…")
+        app.wait_for("is ready to use", 300)
+        app.shot("stockfish-ready")
     while app.find("Next"):
         app.press("Next")
 

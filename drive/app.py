@@ -36,6 +36,8 @@ class App:
     system = "?"
     #: Whether a move can be typed, like "Nf3". Typing into a text field works everywhere.
     knows_typing = False
+    #: Whether the package brings Stockfish along, otherwise the app downloads it.
+    has_stockfish = False
 
     def __init__(self, program, data, pictures):
         self.program = program

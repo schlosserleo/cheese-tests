@@ -21,6 +21,7 @@ def adb(*arguments, text=True, check=True, timeout=60):
 
 class AndroidApp(App):
     system = "android"
+    has_stockfish = True
 
     def __init__(self, *arguments):
         super().__init__(*arguments)
