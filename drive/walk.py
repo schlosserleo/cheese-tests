@@ -10,12 +10,13 @@ is not here. A line that does not work is reported, and the walk goes on.
     draw e2 e4         with the right mouse button
     drag NAME e4       something onto a square
     over NAME          the mouse there
+    scroll 5           the wheel, wherever the mouse is, down unless it is -5
     size 1200 800      the window
     shot NAME          a picture
     names              what is on the screen
     wait SECONDS
 
-show, draw, drag, over and size only work on Windows and macOS so far.
+show, draw, drag, over, scroll and size only work on Windows and macOS so far.
 """
 import shutil
 import time
@@ -70,6 +71,9 @@ def step(app, what, rest):
         time.sleep(0.5)
     elif what == "over":
         app.point_at(app.middle(app.wait(lambda: app.find(rest, pressable=False), 6, rest)))
+        time.sleep(0.8)
+    elif what == "scroll":
+        app.scroll(int(rest))
         time.sleep(0.8)
     elif what == "size":
         app.resize(*map(int, rest.split()))

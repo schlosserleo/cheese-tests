@@ -126,6 +126,9 @@ class WindowsApp(App):
     def point_at(self, place):
         auto.MoveTo(*place, moveSpeed=2)
 
+    def scroll(self, lines):
+        (auto.WheelDown if lines > 0 else auto.WheelUp)(abs(lines))
+
     def resize(self, width, height):
         self.window().MoveWindow(0, 0, width, height)
 

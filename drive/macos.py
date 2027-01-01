@@ -152,6 +152,10 @@ class MacApp(App):
         event = Quartz.CGEventCreateMouseEvent(None, Quartz.kCGEventMouseMoved, place, Quartz.kCGMouseButtonLeft)
         Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
 
+    def scroll(self, lines):
+        event = Quartz.CGEventCreateScrollWheelEvent(None, Quartz.kCGScrollEventUnitLine, 1, -lines)
+        Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
+
     def resize(self, width, height):
         size = ax.AXValueCreate(ax.kAXValueCGSizeType, Quartz.CGSizeMake(width, height))
         ax.AXUIElementSetAttributeValue(self.window(), "AXSize", size)
