@@ -12,8 +12,36 @@ PRESSABLE = {"ButtonControl", "ListItemControl", "HyperlinkControl", "MenuItemCo
              "CheckBoxControl", "RadioButtonControl", "ComboBoxControl"}
 
 
+class Started:
+    """An app that somebody else has started, with what is needed here from a process."""
+    def __init__(self, pid):
+        self.pid = pid
+
+    def poll(self):
+        """Nothing as long as it runs."""
+        found = subprocess.run(["tasklist", "/FI", f"PID eq {self.pid}"], capture_output=True, text=True)
+        return None if str(self.pid) in found.stdout else 0
+
+    def kill(self):
+        subprocess.run(["taskkill", "/F", "/PID", str(self.pid)], capture_output=True)
+
+    def wait(self, seconds):
+        time.sleep(min(seconds, 2))
+
+
 class WindowsApp(App):
     system = "windows"
+
+    def follow(self):
+        """The app starts itself again, for example as another version. From now on it is that one."""
+        old = self.process.pid
+
+        def again():
+            for window in auto.GetRootControl().GetChildren():
+                if window.Name == "cheese" and window.ProcessId != old:
+                    return window.ProcessId
+            return None
+        self.process = Started(self.wait(again, 90, "the app to start itself again"))
 
     def launch(self):
         log = open(self.data / "log.txt", "ab")

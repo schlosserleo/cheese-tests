@@ -16,8 +16,9 @@ is not here. A line that does not work is reported, and the walk goes on.
     shot NAME          a picture
     names              what is on the screen
     wait SECONDS
+    follow             waits until the app has started itself again and goes on there
 
-click, show, draw, drag, over, scroll and size only work on Windows and macOS so far.
+click, show, draw, drag, over, scroll and size only work on Windows and macOS so far, follow on Windows.
 """
 import shutil
 import time
@@ -93,5 +94,7 @@ def step(app, what, rest):
             f"{e.role} {e.name!r}{'' if e.is_enabled else ' off'}" for e in app.look() if e.name]))
     elif what == "wait":
         time.sleep(float(rest))
+    elif what == "follow":
+        app.follow()
     else:
         raise ValueError(f"nobody knows the step {what}")
