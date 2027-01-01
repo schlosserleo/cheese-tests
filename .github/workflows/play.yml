@@ -155,6 +155,7 @@ jobs:
           scripts/run.sh ${{ matrix.system }} friend ${{ matrix.side }}
           --mail git:${{ github.run_id }}-${{ github.run_attempt }}/${{ matrix.pair }}
           --tricks ${{ needs.plan.outputs.tricks }}
+          --patience ${{ contains(matrix.pair, 'android') && 240 || 90 }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

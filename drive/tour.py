@@ -10,7 +10,7 @@ def tour(app):
     app.shot("start")
     start = app.texts()
     app.log(f"start page: {start}")
-    ways = [e.name for e in app.look() if e.can_press and e.name.startswith("Open: ")]
+    ways = app.ways()
     missing = []
     for way in ways:
         app.press(way)

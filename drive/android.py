@@ -11,6 +11,8 @@ from .app import App, Element
 
 PACKAGE = "org.twinkspace.cheese.debug"
 ACTIVITY = f"{PACKAGE}/org.twinkspace.cheese.MainActivity"
+PAGES = ["Against the computer", "Against a friend online", "Two players on this device", "Tactics", "Endgames",
+         "Openings", "Coordinates", "Games", "Statistics", "Analysis board"]
 KEYS = {"Return": "ENTER", "Escape": "BACK", "BackSpace": "DEL"}
 
 
@@ -22,6 +24,8 @@ def adb(*arguments, text=True, check=True, timeout=60):
 class AndroidApp(App):
     system = "android"
     has_stockfish = True
+    # Every look at the page takes seconds.
+    slowness = 3
 
     def __init__(self, *arguments):
         super().__init__(*arguments)
@@ -67,20 +71,22 @@ class AndroidApp(App):
                                  is_field))
         return found
 
-    def find(self, name, pressable=True):
+    def also_called(self, name):
         """The rows of a list are buttons here, and say what is in them after their title."""
         bare = name.removeprefix("Open: ")
-        return (super().find(name, pressable) or super().find(bare, pressable)
-                or super().find(f"{bare}, …", pressable) or super().find(f"{bare}: …", pressable))
+        return [name, bare, f"{bare}, …", f"{bare}: …"]
 
-    def search(self, condition):
+    def ways(self):
+        """Only what fits on the screen can be seen here, so the names have to be known."""
+        return [f"Open: {name}" for name in PAGES]
+
+    def search(self, waited):
         """Rolls down step by step, and up again."""
-        self.searched += 1
-        if self.searched % 4:
+        if waited < 6:
             return
-        down = self.searched // 4 % 8 < 4
-        x, upper, lower = 540, 1700, 2100
-        first, last = (lower, upper) if down else (upper, lower)
+        x, upper, lower = 540, 1500, 2000
+        first, last = (lower, upper) if self.searched % 12 < 6 else (upper, lower)
+        self.searched += 1
         adb("shell", "input", "swipe", str(x), str(first), str(x), str(last), "400")
 
     def press_element(self, element):

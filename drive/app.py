@@ -38,6 +38,8 @@ class App:
     knows_typing = False
     #: Whether the package brings Stockfish along, otherwise the app downloads it.
     has_stockfish = False
+    #: Everything may take this many times as long as usual.
+    slowness = 1
 
     def __init__(self, program, data, pictures):
         self.program = program
@@ -119,7 +121,7 @@ class App:
                 seen.append(element.name)
         return seen
 
-    def search(self, condition):
+    def search(self, waited):
         """What is waited for may be there, but out of sight. Only a phone hides that from the tests."""
 
     def move(self, san, squares, own, on_board=False):
@@ -151,7 +153,9 @@ class App:
         raise NotImplementedError
 
     def wait(self, condition, seconds=20, what="it"):
-        end = time.monotonic() + seconds
+        start = time.monotonic()
+        seconds *= self.slowness
+        end = start + seconds
         next_alarm = time.monotonic() + 10
         while True:
             value = condition()
@@ -163,21 +167,27 @@ class App:
             if time.monotonic() > end:
                 self.shot("missing")
                 raise NotThere(f"{self.system}: waited {seconds} s for {what}. On the screen: {self.texts()}")
-            self.search(condition)
+            self.search(time.monotonic() - start)
             if not self.is_running():
                 raise NotThere(f"{self.system}: cheese is gone, waited for {what}")
             time.sleep(0.25)
 
     def find(self, name, pressable=True):
         """The element with this name, or one that begins with it if the name ends with an ellipsis."""
-        def fits(element):
-            if name.endswith("…"):
-                return element.name.startswith(name[:-1])
-            return element.name == name
-        for element in self.look():
-            if fits(element) and (element.can_press and element.is_enabled or not pressable):
-                return element
+        elements = [e for e in self.look() if e.can_press and e.is_enabled or not pressable]
+        for one in self.also_called(name):
+            for element in elements:
+                if element.name == one or one.endswith("…") and element.name.startswith(one[:-1]):
+                    return element
         return None
+
+    def also_called(self, name):
+        """What a button with this name may be called here."""
+        return [name]
+
+    def ways(self):
+        """What leads to another page from this one."""
+        return [e.name for e in self.look() if e.can_press and e.name.startswith("Open: ")]
 
     def sees(self, text):
         return any(text in one for one in self.texts())
