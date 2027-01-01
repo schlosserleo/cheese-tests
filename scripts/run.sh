@@ -2,6 +2,7 @@
 # run.sh SYSTEM COMMAND… : runs `python -m drive COMMAND…` with the app in the folder app
 set -euo pipefail
 system=$1; shift
+if [ "$1" = friend ] && [ -n "${GITHUB_ACTIONS:-}" ]; then set -- "$@" --network "bash scripts/cut.sh"; fi
 case "$system" in
   gnome) scripts/session.sh /usr/bin/python3 -W ignore -m drive "$@" --system gnome --program "$PWD/app/cheese" ;;
   plasma) scripts/session.sh /usr/bin/python3 -W ignore -m drive "$@" --system plasma --program "$PWD/app/cheese-plasma" ;;

@@ -21,7 +21,7 @@ Under Actions, "Play", "Run workflow". Or from a terminal:
 ```bash
 gh api -X POST repos/schlosserleo/cheese-tests/actions/workflows/play.yml/dispatches -f ref=main \
   -f 'inputs[cheese]=master' -f 'inputs[pairs]=windows-macos gnome-android' \
-  -f 'inputs[tours]=windows macos' -f 'inputs[tricks]=takeback,close,kill'
+  -f 'inputs[tours]=windows macos' -f 'inputs[tricks]=takeback,close,kill,cut,blink'
 ```
 
 - `cheese` is a branch, a tag or a commit. `pairs` names the host first. The systems are `gnome`, `plasma`, `windows`, `macos` and `android`. `none` leaves out the pairs or the tours.

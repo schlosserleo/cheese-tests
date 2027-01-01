@@ -15,7 +15,7 @@ on:
         default: windows macos
       tricks:
         description: What goes wrong on the way
-        default: takeback,close,kill
+        default: takeback,close,kill,cut,blink
   # The same without the button: a branch whose name begins with run/, with the wishes in plan.env.
   push:
     branches: ['run/**']
