@@ -14,11 +14,13 @@ SYSTEMS = {"gnome": ("atspi", "LinuxApp"), "plasma": ("atspi", "PlasmaApp"),
 
 
 def main():
+    # Windows would not know every character of a page.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(prog="drive", description=__doc__)
     parser.add_argument("what", choices=["friend", "tour", "computer", "look"])
     parser.add_argument("side", nargs="?", choices=["host", "guest"])
     parser.add_argument("--system", required=True, choices=SYSTEMS)
-    parser.add_argument("--program", required=True, help="the app, for Android the package name")
+    parser.add_argument("--program", required=True, help="the app, for Android the package file")
     parser.add_argument("--data", default="data", help="folder for the database, is emptied first")
     parser.add_argument("--pictures", default="pictures")
     parser.add_argument("--mail", default="folder:mail", help="folder:PATH or git:ROOM")
