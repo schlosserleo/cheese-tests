@@ -34,6 +34,8 @@ class App:
 
     #: What the system is called in file names and reports.
     system = "?"
+    #: Whether a move can be typed, like "Nf3". Typing into a text field works everywhere.
+    knows_typing = False
 
     def __init__(self, program, data, pictures):
         self.program = program
@@ -118,9 +120,17 @@ class App:
     def search(self, condition):
         """What is waited for may be there, but out of sight. Only a phone hides that from the tests."""
 
-    def move(self, san, squares, own):
-        """Makes a move by typing it. `squares` is for those who have to use the board."""
-        self.type(san.rstrip("+#").replace("=", ""))
+    def move(self, san, squares, own, on_board=False):
+        """Makes a move, by typing it where the app knows that and nobody asks for the board."""
+        if self.knows_typing and not on_board:
+            self.type(san.rstrip("+#").replace("=", ""))
+            return
+        self.front()
+        for square in (squares[:2], squares[2:4]):
+            self.tap(*self.point(square, own))
+            time.sleep(0.3)
+        if "=" in san:
+            self.press("Queen", "Queen…")
 
     def point(self, square, own):
         """Where the middle of a square is on the screen, for the color at the bottom."""
@@ -137,13 +147,6 @@ class App:
     def tap(self, x, y):
         """A click or a touch there."""
         raise NotImplementedError
-
-    def move_on_board(self, squares, own):
-        """Clicks the piece and then where it goes."""
-        self.front()
-        for square in (squares[:2], squares[2:]):
-            self.tap(*self.point(square, own))
-            time.sleep(0.3)
 
     def wait(self, condition, seconds=20, what="it"):
         end = time.monotonic() + seconds

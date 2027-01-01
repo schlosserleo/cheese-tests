@@ -100,12 +100,9 @@ class Side:
     def make(self, number):
         san, squares = GAME[number]
         own = "white" if self.is_host else "black"
-        on_board = number % 4 > 1 and "=" not in san
-        self.app.log(f"move {san}{' on the board' if on_board else ''}")
-        if on_board:
-            self.app.move_on_board(squares, own)
-        else:
-            self.app.move(san, squares, own)
+        on_board = number % 4 > 1
+        self.app.log(f"move {san}")
+        self.app.move(san, squares, own, on_board)
 
     def trick(self, count, steps):
         """What goes wrong after this many moves. Both sides know about it."""

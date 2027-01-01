@@ -92,12 +92,6 @@ class AndroidApp(App):
     def type(self, text):
         adb("shell", "input", "text", shlex.quote(text))
 
-    def move(self, san, squares, own):
-        """There are no keys, so a piece is tapped, and the queen if a pawn becomes one."""
-        self.move_on_board(squares, own)
-        if "=" in san:
-            self.press("Queen", "Queen…")
-
     def board(self):
         squares = [e for e in self.look() if e.name.startswith("Chessboard")]
         if not squares:

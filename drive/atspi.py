@@ -14,6 +14,7 @@ PRESS = ("click", "press", "activate", "toggle")
 
 class LinuxApp(App):
     system = "gnome"
+    knows_typing = True
     #: GTK leaves out the frame of the window when it says where something is.
     edge = 5
 
@@ -135,4 +136,5 @@ class LinuxApp(App):
 
 class PlasmaApp(LinuxApp):
     system = "plasma"
+    knows_typing = False
     edge = 0

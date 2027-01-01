@@ -47,11 +47,8 @@ def computer(app):
             raise NotThere(f"it should be the turn of {color}: {moves}")
         move = dice.choice(list(board.legal_moves))
         san = board.san(move)
-        app.log(f"move {san}{' on the board' if done % 2 else ''}")
-        if done % 2 and not move.promotion:
-            app.move_on_board(move.uci(), own)
-        else:
-            app.move(san, move.uci(), own)
+        app.log(f"move {san}")
+        app.move(san, move.uci(), own, done % 2 == 1)
         done += 1
         count = len(moves) + 1
         app.wait(lambda: len(game(app)[0]) > count or board_is_over(app), 60, f"the answer to {san}")
