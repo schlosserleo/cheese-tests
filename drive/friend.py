@@ -13,7 +13,7 @@ d4 d2d4, O-O-O e8c8, a3 a2a3, d5 d7d5, exd6 e5d6, Qf6 e7f6, dxc7 d6c7, Qg6 f6g6,
 Nxd8 c6d8, Ne5 f3e5, Qxg2# g6g2"""
 GAME = [tuple(one.split()) for one in GAME.split(",")]
 #: After this many moves of the game something happens.
-TAKE_BACK, CLOSE_GUEST, KILL_HOST, CUT_GUEST, BLINK_GUEST = 4, 10, 15, 18, 20
+TAKE_BACK, LEAVE_HOST, CLOSE_GUEST, KILL_HOST, CUT_GUEST, BLINK_GUEST = 4, 7, 10, 15, 18, 20
 OVER = ("Checkmate, you won.", "Checkmate, you lost.")
 
 
@@ -71,6 +71,9 @@ class Side:
             self.app.wait(lambda: self.app.query("SELECT code FROM invitation"), 60, "the invitation")
             self.app.wait_for("The game starts once your friend connects")
             self.app.shot("invited")
+            if "elsewhere" in self.tricks:
+                self.app.press("Back to “Play”")
+                self.app.press("Practice")
             self.tell("code", self.app.query("SELECT code FROM invitation")[0][0])
         else:
             code = self.hear("code", 1500)
@@ -81,6 +84,10 @@ class Side:
             self.app.shot("connecting")
         start = time.monotonic()
         # Nothing tells the host before the friend is there, and their machine may still be starting.
+        if self.is_host and "elsewhere" in self.tricks:
+            self.app.wait_for("Your friend is here", 1500)
+            self.app.shot("arrived")
+            self.app.press("Go to game")
         self.app.wait_for("move", 1500 if self.is_host else 120)
         self.app.log(f"connected after {time.monotonic() - start:.1f} s")
         self.app.shot("connected")
@@ -121,6 +128,17 @@ class Side:
                 self.make(count - 1)
             steps.append(GAME[count - 1][0])
             self.wait_steps(steps, "the move again")
+        if count == LEAVE_HOST and "elsewhere" in self.tricks:
+            # Black moves next, and sees nothing of this. What came before leaving is no news.
+            if self.is_host:
+                self.app.press("Back to “Play”")
+                self.app.press("Analyze")
+                self.tell("elsewhere")
+                self.app.wait_for("Your friend has moved", self.patience)
+                self.app.shot("elsewhere")
+                self.app.press("Go to game")
+            else:
+                self.hear("elsewhere")
         if count == CLOSE_GUEST and "close" in self.tricks:
             self.come_back("closed", self.app.close, is_me=not self.is_host)
         if count == KILL_HOST and "kill" in self.tricks:

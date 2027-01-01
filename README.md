@@ -13,7 +13,7 @@ The tests find buttons by what a screen reader would read out, type and click mo
 | `walk` | does what `walk/steps.txt` says, line by line, and takes pictures. For looking at a new page on a system that is not here |
 | `friend` | one app invites, the other one joins with the code. They play a game with castling, taking in passing, a promotion and mate. Both have to save the same game |
 
-Tricks for `friend`, each at a fixed move: `takeback` (a move is taken back), `close` (the guest closes the app and comes back), `kill` (the app of the host crashes and comes back), `cut` (the network of the guest is gone until both have noticed), `blink` (it is gone for eight seconds). And `rematch`: after the game they swap the colors and begin another one.
+Tricks for `friend`, each at a fixed move: `takeback` (a move is taken back), `elsewhere` (the host goes to another page, and hears there that the guest has moved), `close` (the guest closes the app and comes back), `kill` (the app of the host crashes and comes back), `cut` (the network of the guest is gone until both have noticed), `blink` (it is gone for eight seconds). And `rematch`: after the game they swap the colors and begin another one.
 
 ## On GitHub
 

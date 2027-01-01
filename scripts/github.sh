@@ -11,7 +11,7 @@ what="${1:?start, runs, run, log or pictures}"; shift
 case "$what" in
   start)
     gh api -X POST "$cheese/workflows/play.yml/dispatches" -f ref=main -f "inputs[pairs]=${1:-none}" \
-      -f "inputs[tours]=${2:-none}" -f "inputs[tricks]=${3:-takeback,close,kill,cut,blink,rematch}" \
+      -f "inputs[tours]=${2:-none}" -f "inputs[tricks]=${3:-takeback,elsewhere,close,kill,cut,blink,rematch}" \
       -f "inputs[cheese]=${4:-master}"
     sleep 4; "$0" runs | head -1 ;;
   runs) gh api "$cheese/runs?per_page=10" -q '.workflow_runs[]|[.id,.display_title,.status,.conclusion]|@tsv' ;;
