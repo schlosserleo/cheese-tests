@@ -47,9 +47,10 @@ class Side:
         return None
 
     def wait_steps(self, steps, what):
+        """The other side may already be further."""
         def there():
             now = self.steps()
-            return now is not None and now == steps
+            return now is not None and now[:len(steps)] == steps
         try:
             self.app.wait(there, self.patience, what)
         except NotThere as error:
