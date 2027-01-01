@@ -26,6 +26,8 @@ class AndroidApp(App):
         super().__init__(*arguments)
         self.is_installed = False
         self.searched = 0
+        #: Where the squares of the board were when last looked. They are no elements of the page.
+        self.squares = []
 
     def launch(self):
         if not self.is_installed:
@@ -45,7 +47,7 @@ class AndroidApp(App):
         start, end = out.find("<?xml"), out.rfind("</hierarchy>")
         if start < 0 or end < 0:
             raise OSError(f"no picture of the page: {out[:200]}")
-        found = []
+        found, self.squares = [], []
         for node in tree.fromstring(out[start:end + 12].encode()).iter("node"):
             if node.get("package") not in (PACKAGE, "android"):
                 continue
@@ -53,6 +55,9 @@ class AndroidApp(App):
             inner = [one.get("text") or one.get("content-desc") for one in node.iter("node")]
             name = node.get("content-desc") or node.get("text")
             can_press = node.get("clickable") == "true"
+            if re.match("[a-h][1-8], ", name or ""):
+                self.squares.append(box)
+                continue
             # A button only names itself through the text in it.
             if can_press and not name:
                 name = ", ".join(one for one in inner if one)
@@ -93,11 +98,11 @@ class AndroidApp(App):
         adb("shell", "input", "text", shlex.quote(text))
 
     def board(self):
-        squares = [e for e in self.look() if e.name.startswith("Chessboard")]
-        if not squares:
+        self.look()
+        if len(self.squares) != 64:
             raise OSError("no chessboard on the screen")
-        left, top, right, bottom = squares[0].handle
-        return left, top, right - left, bottom - top
+        left, top, right, bottom = zip(*self.squares)
+        return min(left), min(top), max(right) - min(left), max(bottom) - min(top)
 
     def tap(self, x, y):
         adb("shell", "input", "tap", str(x), str(y))

@@ -12,6 +12,8 @@ from .app import App, Element
 
 CODES = {"Return": 36, "Escape": 53, "BackSpace": 51, "Left": 123, "Right": 124, "Home": 115, "End": 119}
 FIELDS = {"AXTextField", "AXTextArea"}
+#: How the presenter arranges what is around the squares (crates/presenter/src/arrangement.rs).
+EDGE, NAMES = 12, 28
 
 
 def read(element, name):
@@ -67,7 +69,15 @@ class MacApp(App):
         element = next(e for e in self.look() if e.name.startswith("Chessboard")).handle
         _, corner = ax.AXValueGetValue(read(element, "AXPosition"), ax.kAXValueCGPointType, None)
         _, size = ax.AXValueGetValue(read(element, "AXSize"), ax.kAXValueCGSizeType, None)
-        return corner.x, corner.y, size.width, size.height
+        # The element also covers an edge, the names above and below and the bar with the evaluation.
+        width, height = size.width - 2 * EDGE, size.height - 2 * EDGE
+        for names in (NAMES, 0):
+            side = height - 2 * names
+            bar = max(round(side / 8 * 0.42), 22) + 6
+            for left in (0, bar):
+                if abs(width - side - left) < 1:
+                    return corner.x + EDGE + left, corner.y + EDGE + names, side, side
+        raise OSError(f"the board has an unknown shape: {size.width} x {size.height}")
 
     def tap(self, x, y):
         for kind in (Quartz.kCGEventMouseMoved, Quartz.kCGEventLeftMouseDown, Quartz.kCGEventLeftMouseUp):
