@@ -139,7 +139,11 @@ class Side:
             self.hear(f"saw-{what}")
             self.app.start()
             self.app.shot(f"after-{what}")
-            self.app.press("Resume game against your friend")
+            resume = "Resume game against your friend"
+            self.app.wait(lambda: self.app.find(resume) or self.is_back(), 40, "the way back into the game")
+            # Android goes back to it on its own if it was the system that closed the app.
+            if not self.is_back():
+                self.app.press(resume)
         else:
             self.hear(what)
             start = time.monotonic()
@@ -176,10 +180,12 @@ class Side:
             self.network.on()
         self.wait_back()
 
+    def is_back(self):
+        return self.app.sees("Your move") or self.app.sees("Your friend's move")
+
     def wait_back(self):
         start = time.monotonic()
-        self.app.wait(lambda: self.app.sees("Your move") or self.app.sees("Your friend's move"),
-                      self.patience, "the connection to be back")
+        self.app.wait(self.is_back, self.patience, "the connection to be back")
         self.app.log(f"back after {time.monotonic() - start:.1f} s")
 
     def finish(self):
