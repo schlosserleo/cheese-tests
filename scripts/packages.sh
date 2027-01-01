@@ -11,13 +11,13 @@ case "$1-$2" in
   plasma-run) apt $desktop $plasma libqt6svg6 breeze-icon-theme ;;
   android-build)
     sdk="${ANDROID_HOME:?}"
-    yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370" >/dev/null
+    (yes || true) | "$sdk/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370" >/dev/null
     rustup target add x86_64-linux-android aarch64-linux-android
     command -v cargo-ndk >/dev/null || cargo install --quiet --locked cargo-ndk ;;
   android-run)
     sdk="${ANDROID_HOME:?}"; tools="$sdk/cmdline-tools/latest/bin"; image="system-images;android-36;google_apis;x86_64"
     sudo chmod 666 /dev/kvm
-    yes | "$tools/sdkmanager" --install "$image" emulator platform-tools >/dev/null
+    (yes || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools >/dev/null
     echo no | "$tools/avdmanager" create avd --force --name phone --package "$image" --device pixel_7 >/dev/null
     echo "$sdk/platform-tools" >> "${GITHUB_PATH:-/dev/null}"
     nohup "$sdk/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
