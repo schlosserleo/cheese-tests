@@ -1,3 +1,47 @@
 # cheese-tests
 
-Runs the apps of [cheese](https://git.twinkspace.org/Leo/cheese) on real macOS, Windows and Linux machines and lets them play each other over the internet. The code of cheese is not here, every run fetches it.
+Uses the apps of [cheese](https://git.twinkspace.org/Leo/cheese) the way a person does, on real machines with macOS, Windows, Linux and Android, and lets them play each other over the internet. Nobody has to be there. The code of cheese is not here, every run fetches and builds it.
+
+The tests find buttons by what a screen reader would read out, type and click moves, take a picture of every step, and compare it with what the app has written into its database.
+
+## What it can do
+
+| Test | What happens |
+|---|---|
+| `tour` | starts for the first time, opens every page from the start page, takes pictures, closes the window |
+| `computer` | downloads Stockfish from inside the app, plays six moves, resigns, has the game analyzed |
+| `friend` | one app invites, the other one joins with the code. They play a game with castling, taking in passing, a promotion and mate. Both have to save the same game |
+
+Tricks for `friend`, each at a fixed move: `takeback` (a move is taken back), `close` (the guest closes the app and comes back), `kill` (the app of the host crashes and comes back), `cut` (the network of the guest is gone until both have noticed), `blink` (it is gone for eight seconds).
+
+## On GitHub
+
+Under Actions, "Play", "Run workflow". Or from a terminal:
+
+```bash
+gh api -X POST repos/schlosserleo/cheese-tests/actions/workflows/play.yml/dispatches -f ref=main \
+  -f 'inputs[cheese]=master' -f 'inputs[pairs]=windows-macos gnome-android' \
+  -f 'inputs[tours]=windows macos' -f 'inputs[tricks]=takeback,close,kill'
+```
+
+- `cheese` is a branch, a tag or a commit. `pairs` names the host first. The systems are `gnome`, `plasma`, `windows`, `macos` and `android`. `none` leaves out the pairs or the tours.
+- The first build of a version takes up to 15 minutes, on Windows the longest. The same version again starts at once.
+- The pictures are in the artifacts of the run, `play-1-windows-macos-host` and so on.
+- The two sides send each other the invitation as a git object under `refs/mail/`, see `drive/mail.py`.
+
+## On your own Linux computer
+
+```bash
+scripts/packages.sh gnome run
+scripts/session.sh python3 -m drive tour --system gnome --program /path/to/cheese
+```
+
+Two apps against each other need two terminals, one with `friend host`, one with `friend guest`, both with the same `--mail folder:/tmp/mail`, different `--data` and `--pictures`, and `CHEESE_RELAY=off` in the environment.
+
+`scripts/networks.sh up` builds two homes with a router each and a relay between them, all on this computer (needs root and `iroh-relay`). Then each side runs with `networks.sh in a …` or `in b …` in front and with `CHEESE_RELAY=http://203.0.113.1:3340`. With `--network "scripts/networks.sh wire b"` the tricks `cut` and `blink` pull the cable of home b.
+
+## When something fails
+
+The log of a side ends with what it was waiting for and with everything that was on the screen. The last pictures are `missing` and `failed`. If only the other side gave up, look there.
+
+If a button got another name or a page another place, change it in `drive/friend.py`, `drive/computer.py` or `drive/tour.py`. What a system does its own way is in `drive/atspi.py` (both Linux apps), `windows.py`, `macos.py` and `android.py`.

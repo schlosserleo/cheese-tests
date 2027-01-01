@@ -63,6 +63,18 @@ class MacApp(App):
         time.sleep(0.3)
         self.type(text)
 
+    def board(self):
+        element = next(e for e in self.look() if e.name.startswith("Chessboard")).handle
+        _, corner = ax.AXValueGetValue(read(element, "AXPosition"), ax.kAXValueCGPointType, None)
+        _, size = ax.AXValueGetValue(read(element, "AXSize"), ax.kAXValueCGSizeType, None)
+        return corner.x, corner.y, size.width, size.height
+
+    def tap(self, x, y):
+        for kind in (Quartz.kCGEventMouseMoved, Quartz.kCGEventLeftMouseDown, Quartz.kCGEventLeftMouseUp):
+            event = Quartz.CGEventCreateMouseEvent(None, kind, (x, y), Quartz.kCGMouseButtonLeft)
+            Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
+            time.sleep(0.08)
+
     def front(self):
         app = NSRunningApplication.runningApplicationWithProcessIdentifier_(self.process.pid)
         if app and not app.isActive():

@@ -37,9 +37,9 @@ class App:
 
     def __init__(self, program, data, pictures):
         self.program = program
-        self.data = pathlib.Path(data)
+        self.data = pathlib.Path(data).resolve()
         self.data.mkdir(parents=True, exist_ok=True)
-        self.pictures = pathlib.Path(pictures)
+        self.pictures = pathlib.Path(pictures).resolve()
         self.pictures.mkdir(parents=True, exist_ok=True)
         self.process = None
         self.count = 0
@@ -180,6 +180,16 @@ class App:
     def wait_for(self, text, seconds=20):
         self.wait(lambda: self.sees(text), seconds, f"“{text}”")
 
+    def settle(self):
+        """Waits until the page stays the same for a moment. A running clock never does."""
+        before = self.texts()
+        for _ in range(6):
+            time.sleep(0.2)
+            now = self.texts()
+            if now == before:
+                return
+            before = now
+
     def press(self, *names, seconds=20):
         """Presses the first of these names that is there."""
         def one():
@@ -188,7 +198,11 @@ class App:
                 if element:
                     return element
             return None
-        element = self.wait(one, seconds, " or ".join(f"“{name}”" for name in names))
+        what = " or ".join(f"“{name}”" for name in names)
+        self.wait(one, seconds, what)
+        # A page that was just opened may still be moving.
+        self.settle()
+        element = self.wait(one, seconds, what)
         self.log(f"press “{element.name}”")
         self.press_element(element)
         time.sleep(0.4)

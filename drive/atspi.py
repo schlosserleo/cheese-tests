@@ -81,7 +81,9 @@ class LinuxApp(App):
         return left + box.x + self.edge, top + box.y + self.edge, box.width, box.height
 
     def tap(self, x, y):
-        subprocess.run(["xdotool", "mousemove", str(x), str(y), "click", "1"], check=True)
+        subprocess.run(["xdotool", "mousemove", str(x), str(y)], check=True)
+        time.sleep(0.1)
+        subprocess.run(["xdotool", "click", "1"], check=True)
 
     def click(self, node):
         """With the mouse, and with the wheel before that if it is too far down."""
@@ -95,7 +97,7 @@ class LinuxApp(App):
             subprocess.run(["xdotool", "mousemove", str(left + x), str(top + height // 2), "click",
                             "5" if y > 60 else "4"], check=True)
             time.sleep(0.15)
-        subprocess.run(["xdotool", "mousemove", str(left + x), str(top + y), "click", "1"], check=True)
+        self.tap(left + x, top + y)
 
     def fill_element(self, element, text):
         node, _ = element.handle
