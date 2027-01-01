@@ -120,10 +120,7 @@ jobs:
         with: { name: 'app-${{ matrix.system }}' }
       - run: tar -xzf app.tar.gz && scripts/packages.sh ${{ matrix.system }} run
       - name: Every page
-        run: scripts/run.sh ${{ matrix.system }} tour
-      - name: A game against Stockfish
-        if: ${{ !cancelled() }}
-        run: scripts/run.sh ${{ matrix.system }} computer --data data-computer --pictures pictures/computer
+        run: scripts/run.sh ${{ matrix.system }} walk --steps walk/steps.txt --start walk/start.db
       - uses: actions/upload-artifact@v4
         if: always()
         with:

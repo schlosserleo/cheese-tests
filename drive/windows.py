@@ -84,7 +84,32 @@ class WindowsApp(App):
 
     def key(self, name):
         self.front()
-        auto.SendKeys(NAMES.get(name, name))
+        *held, name = name.split("+") if len(name) > 1 else [name]
+        # Held keys stand in front of a group.
+        keys = "".join("{%s}" % one.capitalize() for one in held)
+        last = NAMES.get(name, name)
+        auto.SendKeys(f"{keys}({last})" if held else last, interval=0.05)
+
+    def show(self, element):
+        scroll = element.handle.GetPattern(auto.PatternId.ScrollItemPattern)
+        if scroll:
+            scroll.ScrollIntoView()
+
+    def middle(self, element):
+        box = element.handle.BoundingRectangle
+        return (box.left + box.right) // 2, (box.top + box.bottom) // 2
+
+    def draw(self, start, end):
+        auto.RightDragDrop(*start, *end, moveSpeed=2)
+
+    def drag(self, start, end):
+        auto.DragDrop(*start, *end, moveSpeed=2)
+
+    def point_at(self, place):
+        auto.MoveTo(*place, moveSpeed=2)
+
+    def resize(self, width, height):
+        self.window().MoveWindow(0, 0, width, height)
 
     def type(self, text):
         self.front()
