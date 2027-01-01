@@ -14,8 +14,9 @@ from .app import App, Element
 
 PACKAGE = "org.twinkspace.cheese.debug"
 ACTIVITY = f"{PACKAGE}/org.twinkspace.cheese.MainActivity"
-PAGES = ["Against the computer", "Against a friend online", "Two players on this device", "Tactics", "Endgames",
-         "Openings", "Coordinates", "Games", "Statistics", "Analysis board"]
+PAGES = {"Play": ["More options", "A friend online", "Two players on this device"],
+         "Practice": ["Tactics", "Endgames", "Openings", "Coordinates"],
+         "Analyze": ["Games", "Statistics", "Analysis board"]}
 KEYS = {"Return": "ENTER", "Escape": "BACK", "BackSpace": "DEL"}
 
 
@@ -55,6 +56,10 @@ class AndroidApp(App):
         if self.eyes is None:
             self.eyes = uiautomator2.connect()
         page = self.eyes.dump_hierarchy()
+        # A busy emulator complains about Android itself. Whoever waits gets the app back.
+        if "isn't responding" in page or "isn&apos;t responding" in page:
+            self.eyes(text="Wait").click_exists(timeout=1)
+            page = self.eyes.dump_hierarchy()
         found, self.squares = [], []
         for node in tree.fromstring(page.encode()).iter("node"):
             if node.get("package") not in (PACKAGE, "android"):
@@ -79,9 +84,9 @@ class AndroidApp(App):
         bare = name.removeprefix("Open: ")
         return [name, bare, f"{bare}, …", f"{bare}: …"]
 
-    def ways(self):
+    def ways(self, area):
         """Only what fits on the screen can be seen here, so the names have to be known."""
-        return [f"Open: {name}" for name in PAGES]
+        return [f"Open: {name}" for name in PAGES[area]]
 
     def search(self, waited):
         """Rolls down step by step, and up again."""

@@ -10,6 +10,10 @@ from dataclasses import dataclass
 from typing import Any
 
 
+#: The three areas of cheese. Each has a first page, and there one can change to the others.
+AREAS = ("Play", "Practice", "Analyze")
+
+
 @dataclass
 class Element:
     name: str
@@ -185,8 +189,16 @@ class App:
         """What a button with this name may be called here."""
         return [name]
 
-    def ways(self):
-        """What leads to another page from this one."""
+    def change_to(self, area):
+        """Changes to this area, from the first page of any of them."""
+        self.press(area)
+
+    def leave(self, seconds=20):
+        """Presses the button above the title, which names the page it leads to."""
+        self.press("Back to…", seconds=seconds)
+
+    def ways(self, area):
+        """What leads to another page from the first page of this area."""
         return [e.name for e in self.look() if e.can_press and e.name.startswith("Open: ")]
 
     def sees(self, text):

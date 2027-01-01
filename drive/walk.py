@@ -2,10 +2,11 @@
 is not here. A line that does not work is reported, and the walk goes on.
 
     press NAME         a button, row or choice, also if it is out of sight
+    click NAME         the same with the mouse, which finds what lies above it
     show NAME          brings it into sight
     fill TEXT          into the first text field
     type TEXT          letters, wherever the focus is
-    key NAME           Return, Escape, ctrl+s, ctrl+shift+c, shift+Return
+    key NAME           Return, Escape, ctrl+s, ctrl+shift+c, shift+Return, alt+1
     tap e2             a square of the board, seen from the side of White
     draw e2 e4         with the right mouse button
     drag NAME e4       something onto a square
@@ -16,7 +17,7 @@ is not here. A line that does not work is reported, and the walk goes on.
     names              what is on the screen
     wait SECONDS
 
-show, draw, drag, over, scroll and size only work on Windows and macOS so far.
+click, show, draw, drag, over, scroll and size only work on Windows and macOS so far.
 """
 import shutil
 import time
@@ -47,6 +48,13 @@ def walk(app, folder):
 def step(app, what, rest):
     if what == "press":
         app.press(rest, seconds=6)
+    elif what == "click":
+        element = app.wait(lambda: app.find(rest), 6, rest)
+        app.show(element)
+        time.sleep(0.4)
+        app.front()
+        app.tap(*app.middle(element))
+        time.sleep(0.8)
     elif what == "show":
         app.show(app.wait(lambda: app.find(rest, pressable=False), 6, rest))
         time.sleep(0.6)

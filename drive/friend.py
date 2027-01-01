@@ -58,11 +58,11 @@ class Side:
 
     # The way there.
     def open_page(self):
-        self.app.wait(lambda: self.app.find("Next") or self.app.find("Open: Against a friend online"), 60,
+        self.app.wait(lambda: self.app.find("Next") or self.app.find("Open: A friend online"), 60,
                       "the start page")
         while self.app.find("Next"):
             self.app.press("Next")
-        self.app.press("Open: Against a friend online")
+        self.app.press("Open: A friend online")
 
     def connect(self):
         self.open_page()
@@ -74,7 +74,7 @@ class Side:
             self.tell("code", self.app.query("SELECT code FROM invitation")[0][0])
         else:
             code = self.hear("code", 1500)
-            self.app.press("Enter a link or code")
+            self.app.press("Accept an invitation")
             self.app.fill(code)
             self.app.shot("code")
             self.app.press("Connect")
@@ -204,12 +204,31 @@ class Side:
         if len(moves.split()) != len(GAME):
             raise NotThere(f"the saved game has {len(moves.split())} moves instead of {len(GAME)}: {moves}")
 
+    def rematch(self):
+        """The guest asks for it, the host agrees, and they swap the colors."""
+        if "rematch" not in self.tricks:
+            return
+        if self.is_host:
+            self.app.press("Accept the rematch", seconds=self.patience)
+        else:
+            self.app.press("Rematch")
+        steps = []
+        for number, (san, squares) in enumerate(GAME[:2]):
+            if (number % 2 == 0) != self.is_host:
+                self.app.wait_for("Your move", self.patience)
+                self.app.log(f"move {san}")
+                self.app.move(san, squares, "black" if self.is_host else "white", False)
+            steps.append(san)
+            self.wait_steps(steps, f"{san} in the rematch")
+        self.app.shot("rematch")
+
     def run(self):
         try:
             self.app.start()
             self.connect()
             self.play()
             self.finish()
+            self.rematch()
         except BaseException as error:
             self.app.alarm = None
             self.app.shot("failed")

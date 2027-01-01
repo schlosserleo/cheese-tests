@@ -12,7 +12,7 @@ from .app import App, Element
 
 CODES = {"Return": 36, "Escape": 53, "BackSpace": 51, "Left": 123, "Right": 124, "Home": 115, "End": 119}
 #: Where these letters are on the keyboard, for those pressed together with other keys.
-LETTERS = {"a": 0, "s": 1, "f": 3, "z": 6, "c": 8, "v": 9, "w": 13, ",": 43}
+LETTERS = {"a": 0, "s": 1, "f": 3, "z": 6, "c": 8, "v": 9, "w": 13, ",": 43, "1": 18, "2": 19, "3": 20}
 HELD = {"ctrl": (55, Quartz.kCGEventFlagMaskCommand), "shift": (56, Quartz.kCGEventFlagMaskShift)}
 FIELDS = {"AXTextField", "AXTextArea"}
 #: How the presenter arranges what is around the squares (crates/presenter/src/arrangement.rs).
@@ -35,7 +35,9 @@ class MacApp(App):
     def window(self):
         app = ax.AXUIElementCreateApplication(self.process.pid)
         windows = read(app, "AXWindows") or []
-        return windows[0] if windows else None
+        # The text that appears under a mouse that stands still is a window too.
+        real = [one for one in windows if read(one, "AXSubrole") in ("AXStandardWindow", "AXDialog")]
+        return next(iter(real or windows), None)
 
     def elements(self):
         window = self.window()

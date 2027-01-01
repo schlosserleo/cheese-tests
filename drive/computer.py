@@ -32,10 +32,8 @@ def computer(app):
     app.start()
     app.wait(lambda: app.find("Next"), 60, "the first question")
     download(app)
-    app.press("New game", "Open: Against the computer")
-    if app.find("Play"):
-        app.press("Play")
-    app.wait(lambda: app.find("Leave game"), 20, "the game")
+    app.press("New game")
+    app.wait(lambda: app.find("Back to…"), 20, "the game")
     dice = random.Random(3)
     done = 0
     while done < MOVES:
