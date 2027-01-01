@@ -29,19 +29,20 @@ def walk(app, folder):
         shutil.copy(folder / "start.db", app.database)
     app.start()
     time.sleep(2)
-    broken = []
+    broken, before = [], "the start"
     for line in (folder / "steps.txt").read_text(encoding="utf-8").splitlines():
         line = line.split("#")[0].strip()
         if not line:
             continue
         what, _, rest = line.partition(" ")
+        if what != "follow" and not app.is_running():
+            raise RuntimeError(f"cheese is gone after: {before}")
+        before = line
         try:
             step(app, what, rest.strip())
         except Exception as error:  # noqa: BLE001, whatever it is, the other steps still matter
             broken.append(line)
             app.log(f"DOES NOT WORK: {line}: {type(error).__name__} {str(error)[:600]}")
-        if not app.is_running():
-            raise RuntimeError(f"cheese is gone after: {line}")
     app.kill()
     app.log(f"{len(broken)} steps did not work: {broken}")
 
