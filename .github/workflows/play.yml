@@ -1,0 +1,155 @@
+# Builds cheese from its own repository and uses it on real machines, see README.md.
+name: Play
+run-name: ${{ inputs.cheese || 'plan.env' }} ${{ inputs.pairs }} ${{ inputs.tours }}
+on:
+  workflow_dispatch:
+    inputs:
+      cheese:
+        description: Branch, tag or commit of cheese
+        default: master
+      pairs:
+        description: Who plays whom, the host first
+        default: gnome-windows macos-gnome windows-macos
+      tours:
+        description: Where to look at every page
+        default: windows macos
+      tricks:
+        description: What goes wrong on the way
+        default: takeback,close,kill
+  # The same without the button: a branch whose name begins with run/, with the wishes in plan.env.
+  push:
+    branches: ['run/**']
+permissions:
+  # For the messages between the two sides of a game, see drive/mail.py.
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.plan.outputs.commit }}
+      build: ${{ steps.plan.outputs.build }}
+      sides: ${{ steps.plan.outputs.sides }}
+      tours: ${{ steps.plan.outputs.tours }}
+      tricks: ${{ steps.wishes.outputs.TRICKS }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: wishes
+        env:
+          CHEESE: ${{ inputs.cheese }}
+          PAIRS: ${{ inputs.pairs }}
+          TOURS: ${{ inputs.tours }}
+          TRICKS: ${{ inputs.tricks }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            cat plan.env | tee -a "$GITHUB_ENV" "$GITHUB_OUTPUT"
+          else
+            printf '%s\n' "CHEESE=$CHEESE" "PAIRS=$PAIRS" "TOURS=$TOURS" "TRICKS=$TRICKS" |
+              tee -a "$GITHUB_ENV" "$GITHUB_OUTPUT"
+          fi
+      - id: plan
+        run: python3 -I scripts/plan.py
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.build) }}
+    name: build ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - id: app
+        uses: actions/cache@v4
+        with:
+          path: app
+          key: app-${{ matrix.system }}-${{ needs.plan.outputs.commit }}-${{ hashFiles('scripts/build.sh') }}
+      - name: Get cheese
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          git init -q cheese
+          git -C cheese fetch -q --depth=1 https://git.twinkspace.org/Leo/cheese.git ${{ needs.plan.outputs.commit }}
+          git -C cheese checkout -q FETCH_HEAD
+          git -C cheese log -1 --oneline
+      - uses: actions/cache@v4
+        if: steps.app.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            cheese/target
+          key: target-${{ matrix.system }}-${{ hashFiles('cheese/Cargo.lock') }}
+      - name: Libraries
+        if: steps.app.outputs.cache-hit != 'true' && matrix.runner == 'ubuntu-latest'
+        run: scripts/packages.sh ${{ matrix.system }} build
+      - name: Build
+        if: steps.app.outputs.cache-hit != 'true'
+        run: scripts/build.sh ${{ matrix.system }}
+      # As one file, because the other way the right to run it gets lost.
+      - run: tar -czf app.tar.gz app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.system }}
+          path: app.tar.gz
+          retention-days: 3
+
+  tour:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.outputs.tours != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.tours) }}
+    name: tour ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: 'app-${{ matrix.system }}' }
+      - run: tar -xzf app.tar.gz && scripts/packages.sh ${{ matrix.system }} run
+      - run: scripts/run.sh ${{ matrix.system }} tour
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour-${{ matrix.system }}
+          path: |
+            pictures
+            data/log.txt
+
+  play:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.outputs.sides != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.sides) }}
+    name: play ${{ matrix.pair }} ${{ matrix.side }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: 'app-${{ matrix.system }}' }
+      - run: tar -xzf app.tar.gz && scripts/packages.sh ${{ matrix.system }} run
+      - run: >-
+          scripts/run.sh ${{ matrix.system }} friend ${{ matrix.side }}
+          --mail git:${{ github.run_id }}-${{ github.run_attempt }}/${{ matrix.pair }}
+          --tricks ${{ needs.plan.outputs.tricks }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: play-${{ matrix.pair }}-${{ matrix.side }}
+          path: |
+            pictures
+            data/log.txt

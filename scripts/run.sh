@@ -1,0 +1,10 @@
+#!/bin/bash
+# run.sh SYSTEM COMMAND… : runs `python -m drive COMMAND…` with the app in the folder app
+set -euo pipefail
+system=$1; shift
+case "$system" in
+  gnome) scripts/session.sh /usr/bin/python3 -W ignore -m drive "$@" --system gnome --program "$PWD/app/cheese" ;;
+  plasma) scripts/session.sh /usr/bin/python3 -W ignore -m drive "$@" --system plasma --program "$PWD/app/cheese-plasma" ;;
+  macos) python3 -m drive "$@" --system macos --program "$PWD/app/cheese.app/Contents/MacOS/cheese" ;;
+  windows) python -m drive "$@" --system windows --program "$(cygpath -w "$PWD/app/cheese/app/cheese.exe")" ;;
+esac
