@@ -24,7 +24,8 @@ def tour(app):
             if not [text for text in texts if text not in start and not text.startswith("Back to")]:
                 missing.append(way)
             app.leave()
-            app.wait(lambda: app.find("Practice"), 20, "the first page again")
+            # Android does not offer the area that is open already.
+            app.wait(lambda: any(app.find(one) for one in AREAS), 20, "the first page again")
     app.close()
     if app.is_running():
         raise RuntimeError("the app is still there after closing its window")
