@@ -12,6 +12,7 @@ case "$1" in
     unzip -q release/cheese.zip -d release; cp -R release/cheese/cheese.app app/ ;;
   windows)
     curl -fsSL -o release/cheese.zip "$from/cheese-$version-windows-x64.zip"
-    unzip -q release/cheese.zip -d app ;;
+    # Git has no unzip there, but the tar of Windows knows zips.
+    /c/Windows/System32/tar.exe -xf release/cheese.zip -C app ;;
   *) echo "a release has nothing for $1 that can be tested here"; exit 1 ;;
 esac
