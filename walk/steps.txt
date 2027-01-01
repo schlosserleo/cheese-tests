@@ -20,6 +20,9 @@ names
 press Start
 wait 1
 shot coordinates-running
+press Stop
+wait 1
+shot coordinates-stopped
 press Back
 press Open: Statistics
 wait 2
