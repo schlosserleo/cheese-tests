@@ -140,9 +140,13 @@ class AndroidApp(App):
     def close(self):
         """Home, and then the system needs the memory."""
         adb("shell", "input", "keyevent", "HOME")
-        time.sleep(2)
-        adb("shell", "am", "kill", PACKAGE)
-        self.gone()
+        # That does nothing until the app counts as one in the background.
+        for _ in range(40):
+            time.sleep(2)
+            adb("shell", "am", "kill", PACKAGE)
+            if not self.is_running():
+                return
+        raise OSError("the app is still running")
 
     def kill(self):
         adb("shell", "am", "force-stop", PACKAGE)
