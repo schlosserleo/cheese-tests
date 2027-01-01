@@ -23,7 +23,7 @@ def main():
     parser.add_argument("--pictures", default="pictures")
     parser.add_argument("--mail", default="folder:mail", help="folder:PATH or git:ROOM")
     parser.add_argument("--patience", type=int, default=90, help="seconds until something counts as broken")
-    parser.add_argument("--tricks", default="takeback,close,kill", help="also: cut")
+    parser.add_argument("--tricks", default="takeback,close,kill", help="also: cut and blink, with --network")
     parser.add_argument("--network", help="command that takes `off` or `on`, for the trick `cut`")
     parser.add_argument("press", nargs="*", help="for look: what to press first")
     arguments = parser.parse_args()

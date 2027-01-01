@@ -14,6 +14,8 @@ PRESS = ("click", "press", "activate", "toggle")
 
 class LinuxApp(App):
     system = "gnome"
+    #: GTK leaves out the frame of the window when it says where something is.
+    edge = 5
 
     def launch(self):
         log = open(self.data / "log.txt", "ab")
@@ -65,13 +67,25 @@ class LinuxApp(App):
         else:
             node.do_action(action)
 
-    def click(self, node):
-        """With the mouse, and with the wheel before that if it is too far down."""
-        window = self.window()
-        out = subprocess.run(["xdotool", "getwindowgeometry", "--shell", window],
+    def place(self):
+        """Left and top of the window, and its height."""
+        out = subprocess.run(["xdotool", "getwindowgeometry", "--shell", self.window()],
                              capture_output=True, text=True, check=True).stdout
         place = dict(line.split("=") for line in out.split() if "=" in line)
-        left, top, height = int(place["X"]), int(place["Y"]), int(place["HEIGHT"])
+        return int(place["X"]), int(place["Y"]), int(place["HEIGHT"])
+
+    def board(self):
+        left, top, _ = self.place()
+        board = next(e for e in self.look() if e.name.startswith("Chessboard"))
+        box = board.handle[0].get_extents(Atspi.CoordType.WINDOW)
+        return left + box.x + self.edge, top + box.y + self.edge, box.width, box.height
+
+    def tap(self, x, y):
+        subprocess.run(["xdotool", "mousemove", str(x), str(y), "click", "1"], check=True)
+
+    def click(self, node):
+        """With the mouse, and with the wheel before that if it is too far down."""
+        left, top, height = self.place()
         for _ in range(30):
             box = node.get_extents(Atspi.CoordType.WINDOW)
             x, y = box.x + box.width // 2, box.y + box.height // 2
@@ -119,3 +133,4 @@ class LinuxApp(App):
 
 class PlasmaApp(LinuxApp):
     system = "plasma"
+    edge = 0

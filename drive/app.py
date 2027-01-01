@@ -115,6 +115,36 @@ class App:
                 seen.append(element.name)
         return seen
 
+    def search(self, condition):
+        """What is waited for may be there, but out of sight. Only a phone hides that from the tests."""
+
+    def move(self, san, squares, own):
+        """Makes a move by typing it. `squares` is for those who have to use the board."""
+        self.type(san.rstrip("+#").replace("=", ""))
+
+    def point(self, square, own):
+        """Where the middle of a square is on the screen, for the color at the bottom."""
+        left, top, width, height = self.board()
+        file, rank = ord(square[0]) - ord("a"), int(square[1]) - 1
+        if own == "black":
+            file, rank = 7 - file, 7 - rank
+        return round(left + width * (file + 0.5) / 8), round(top + height * (7.5 - rank) / 8)
+
+    def board(self):
+        """Left, top, width and height of the chessboard on the screen."""
+        raise NotImplementedError
+
+    def tap(self, x, y):
+        """A click or a touch there."""
+        raise NotImplementedError
+
+    def move_on_board(self, squares, own):
+        """Clicks the piece and then where it goes."""
+        self.front()
+        for square in (squares[:2], squares[2:]):
+            self.tap(*self.point(square, own))
+            time.sleep(0.3)
+
     def wait(self, condition, seconds=20, what="it"):
         end = time.monotonic() + seconds
         next_alarm = time.monotonic() + 10
@@ -128,7 +158,8 @@ class App:
             if time.monotonic() > end:
                 self.shot("missing")
                 raise NotThere(f"{self.system}: waited {seconds} s for {what}. On the screen: {self.texts()}")
-            if self.process is not None and not self.is_running():
+            self.search(condition)
+            if not self.is_running():
                 raise NotThere(f"{self.system}: cheese is gone, waited for {what}")
             time.sleep(0.25)
 

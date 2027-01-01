@@ -6,11 +6,14 @@ import time
 from . import mail
 from .app import NotThere
 
-#: Castling on both sides, taking in passing, a promotion with check, and mate.
-GAME = ("e4 Nc6 Nf3 b6 Be2 Bb7 O-O e6 e5 Qe7 d4 O-O-O a3 d5 exd6 Qf6 dxc7 Qg6 cxd8=Q+ Nxd8 "
-        "Ne5 Qxg2#").split()
+#: Castling on both sides, taking in passing, a promotion with check, and mate. Every second pair of
+#: moves is made with the mouse, the rest is typed.
+GAME = """e4 e2e4, Nc6 b8c6, Nf3 g1f3, b6 b7b6, Be2 f1e2, Bb7 c8b7, O-O e1g1, e6 e7e6, e5 e4e5, Qe7 d8e7,
+d4 d2d4, O-O-O e8c8, a3 a2a3, d5 d7d5, exd6 e5d6, Qf6 e7f6, dxc7 d6c7, Qg6 f6g6, cxd8=Q+ c7d8,
+Nxd8 c6d8, Ne5 f3e5, Qxg2# g6g2"""
+GAME = [tuple(one.split()) for one in GAME.split(",")]
 #: After this many moves of the game something happens.
-TAKE_BACK, CLOSE_GUEST, KILL_HOST, CUT_GUEST = 4, 10, 15, 18
+TAKE_BACK, CLOSE_GUEST, KILL_HOST, CUT_GUEST, BLINK_GUEST = 4, 10, 15, 18, 20
 OVER = ("Checkmate, you won.", "Checkmate, you lost.")
 
 
@@ -82,17 +85,26 @@ class Side:
 
     def play(self):
         steps = []
-        for number, move in enumerate(GAME):
+        for number, (move, _) in enumerate(GAME):
             is_own = (number % 2 == 0) == self.is_host
             if is_own:
                 self.app.wait_for("Your move", self.patience)
-                self.app.log(f"move {move}")
-                self.app.type(move.rstrip("+#").replace("=", ""))
+                self.make(number)
             steps.append(move)
             if number + 1 == len(GAME):
                 break
             self.wait_steps(steps, f"{move}")
             self.trick(number + 1, steps)
+
+    def make(self, number):
+        san, squares = GAME[number]
+        own = "white" if self.is_host else "black"
+        on_board = number % 4 > 1 and "=" not in san
+        self.app.log(f"move {san}{' on the board' if on_board else ''}")
+        if on_board:
+            self.app.move_on_board(squares, own)
+        else:
+            self.app.move(san, squares, own)
 
     def trick(self, count, steps):
         """What goes wrong after this many moves. Both sides know about it."""
@@ -107,8 +119,8 @@ class Side:
             self.app.shot("taken-back")
             if not self.is_host:
                 self.app.wait_for("Your move", self.patience)
-                self.app.type(GAME[count - 1])
-            steps.append(GAME[count - 1])
+                self.make(count - 1)
+            steps.append(GAME[count - 1][0])
             self.wait_steps(steps, "the move again")
         if count == CLOSE_GUEST and "close" in self.tricks:
             self.come_back("closed", self.app.close, is_me=not self.is_host)
@@ -116,6 +128,8 @@ class Side:
             self.come_back("killed", self.app.kill, is_me=self.is_host)
         if count == CUT_GUEST and "cut" in self.tricks:
             self.cut()
+        if count == BLINK_GUEST and "blink" in self.tricks:
+            self.blink()
 
     def come_back(self, what, end, is_me):
         """One app goes away and is started again. The other one only waits."""
@@ -134,13 +148,10 @@ class Side:
             self.app.log(f"noticed after {time.monotonic() - start:.1f} s that the friend is gone")
             self.app.shot(f"friend-{what}")
             self.tell(f"saw-{what}")
-        start = time.monotonic()
-        self.app.wait(lambda: self.app.sees("Your move") or self.app.sees("Your friend's move"),
-                      self.patience, "the connection to be back")
-        self.app.log(f"back after {time.monotonic() - start:.1f} s")
+        self.wait_back()
 
     def cut(self):
-        """The network of the guest is gone for a while, the app keeps running."""
+        """The network of the guest is gone until both have noticed, the apps keep running."""
         if not self.is_host:
             self.app.log("network off")
             self.network.off()
@@ -149,10 +160,24 @@ class Side:
             self.app.wait_for("The connection is gone", self.patience)
             self.app.log(f"noticed after {time.monotonic() - start:.1f} s that the connection is gone")
             self.app.shot("cut")
+            self.tell("saw-cut")
+            self.hear("saw-cut")
         finally:
             if not self.is_host:
                 self.network.on()
                 self.app.log("network on")
+        self.wait_back()
+
+    def blink(self):
+        """The network of the guest is gone for a moment. Nobody has to notice."""
+        if not self.is_host:
+            self.app.log("network off for 8 s")
+            self.network.off()
+            time.sleep(8)
+            self.network.on()
+        self.wait_back()
+
+    def wait_back(self):
         start = time.monotonic()
         self.app.wait(lambda: self.app.sees("Your move") or self.app.sees("Your friend's move"),
                       self.patience, "the connection to be back")

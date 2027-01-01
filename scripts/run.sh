@@ -7,4 +7,5 @@ case "$system" in
   plasma) scripts/session.sh /usr/bin/python3 -W ignore -m drive "$@" --system plasma --program "$PWD/app/cheese-plasma" ;;
   macos) python3 -m drive "$@" --system macos --program "$PWD/app/cheese.app/Contents/MacOS/cheese" ;;
   windows) python -m drive "$@" --system windows --program "$(cygpath -w "$PWD/app/cheese/app/cheese.exe")" ;;
+  android) python3 -m drive "$@" --system android --program "$PWD/app/cheese.apk" ;;
 esac

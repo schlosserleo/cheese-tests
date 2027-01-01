@@ -8,4 +8,9 @@ case "$1" in
   plasma) cargo build --locked -p cheese-plasma; cp target/debug/cheese ../app/cheese-plasma ;;
   macos) bash apps/macos/package.sh --trial; cp -R target/macos-package/trial/cheese/cheese.app ../app/ ;;
   windows) pwsh apps/windows/package.ps1 -Trial; cp -r target/windows-package/trial/cheese ../app/ ;;
+  android)
+    # Only for the emulator. That also saves compiling Stockfish, which is only for phones.
+    sed -i 's/"debug" to listOf("arm64-v8a", "x86_64")/"debug" to listOf("x86_64")/' apps/android/app/build.gradle.kts
+    (cd apps/android && ./gradlew --quiet --no-daemon assembleDebug)
+    cp apps/android/app/build/outputs/apk/debug/app-debug.apk ../app/cheese.apk ;;
 esac
