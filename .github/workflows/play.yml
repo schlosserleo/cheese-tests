@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       cheese:
-        description: Branch, tag or commit of cheese
+        description: Branch, tag or commit of cheese, or release:v1.0.0 for the packages of a release
         default: master
       pairs:
         description: Who plays whom, the host first
@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       commit: ${{ steps.plan.outputs.commit }}
+      release: ${{ steps.plan.outputs.release }}
       build: ${{ steps.plan.outputs.build }}
       sides: ${{ steps.plan.outputs.sides }}
       tours: ${{ steps.plan.outputs.tours }}
@@ -68,27 +69,30 @@ jobs:
         uses: actions/cache@v4
         with:
           path: app
-          key: app-${{ matrix.system }}-${{ needs.plan.outputs.commit }}-${{ hashFiles('scripts/build.sh') }}
+          key: app-${{ matrix.system }}-${{ needs.plan.outputs.release }}-${{ needs.plan.outputs.commit }}-${{ hashFiles('scripts/build.sh', 'scripts/fetch.sh') }}
       - name: Get cheese
-        if: steps.app.outputs.cache-hit != 'true'
+        if: steps.app.outputs.cache-hit != 'true' && needs.plan.outputs.release == ''
         run: |
           git init -q cheese
           git -C cheese fetch -q --depth=1 https://git.twinkspace.org/Leo/cheese.git ${{ needs.plan.outputs.commit }}
           git -C cheese checkout -q FETCH_HEAD
           git -C cheese log -1 --oneline
       - uses: actions/cache@v4
-        if: steps.app.outputs.cache-hit != 'true'
+        if: steps.app.outputs.cache-hit != 'true' && needs.plan.outputs.release == ''
         with:
           path: |
             ~/.cargo/registry
             cheese/target
           key: target-${{ matrix.system }}-${{ hashFiles('cheese/Cargo.lock') }}
       - name: Libraries
-        if: steps.app.outputs.cache-hit != 'true' && matrix.runner == 'ubuntu-latest'
+        if: steps.app.outputs.cache-hit != 'true' && needs.plan.outputs.release == '' && matrix.runner == 'ubuntu-latest'
         run: scripts/packages.sh ${{ matrix.system }} build
       - name: Build
-        if: steps.app.outputs.cache-hit != 'true'
+        if: steps.app.outputs.cache-hit != 'true' && needs.plan.outputs.release == ''
         run: scripts/build.sh ${{ matrix.system }}
+      - name: Get the release
+        if: steps.app.outputs.cache-hit != 'true' && needs.plan.outputs.release != ''
+        run: scripts/fetch.sh ${{ matrix.system }} ${{ needs.plan.outputs.release }}
       # As one file, because the other way the right to run it gets lost.
       - run: tar -czf app.tar.gz app
       - uses: actions/upload-artifact@v4
