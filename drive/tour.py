@@ -1,4 +1,6 @@
 """Opens every page the first page of each area leads to, and takes a picture of each."""
+import time
+
 from .app import AREAS
 
 
@@ -18,10 +20,16 @@ def tour(app):
         for way in app.ways(area):
             count += 1
             app.press(way)
+            # A slow machine still shows the page before for a moment.
+            for _ in range(10):
+                texts = app.texts()
+                new = [text for text in texts if text not in start and not text.startswith("Back to")]
+                if new:
+                    break
+                time.sleep(0.5)
             app.shot(way.removeprefix("Open: ").lower().replace(" ", "-"))
-            texts = app.texts()
             app.log(f"{way}: {texts}")
-            if not [text for text in texts if text not in start and not text.startswith("Back to")]:
+            if not new:
                 missing.append(way)
             app.leave()
             # Android does not offer the area that is open already.

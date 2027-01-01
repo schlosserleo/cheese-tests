@@ -43,6 +43,10 @@ jobs:
           key: pages-${{ hashFiles('cheese/Cargo.lock') }}
       - name: Tools
         run: scripts/packages.sh android build
+      - name: Stockfish, for the pages of a game against the computer
+        run: |
+          sudo apt-get install -y -qq stockfish > /dev/null
+          echo "CHEESE_STOCKFISH=/usr/games/stockfish" >> "$GITHUB_ENV"
       - name: Draw the pages
         run: |
           cd cheese/apps/android
