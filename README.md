@@ -16,12 +16,13 @@ Tricks for `friend`, each at a fixed move: `takeback` (a move is taken back), `c
 
 ## On GitHub
 
-Under Actions, "Play", "Run workflow". Or from a terminal:
+Under Actions, "Play", "Run workflow". Or from a terminal with `gh`:
 
 ```bash
-gh api -X POST repos/schlosserleo/cheese-tests/actions/workflows/play.yml/dispatches -f ref=main \
-  -f 'inputs[cheese]=master' -f 'inputs[pairs]=windows-macos gnome-android' \
-  -f 'inputs[tours]=windows macos' -f 'inputs[tricks]=takeback,close,kill,cut,blink'
+scripts/github.sh start "windows-macos gnome-android" "windows macos"   # the games, the tours
+scripts/github.sh run 53081675459                                       # how far it is
+scripts/github.sh log 164373296510                                      # what one side did
+scripts/github.sh pictures 53081675459 /tmp/pictures
 ```
 
 - `cheese` is a branch, a tag or a commit. `pairs` names the host first. The systems are `gnome`, `plasma`, `windows`, `macos` and `android`. `none` leaves out the pairs or the tours.
