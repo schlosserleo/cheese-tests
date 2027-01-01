@@ -12,8 +12,8 @@ from .app import App, Element
 
 CODES = {"Return": 36, "Escape": 53, "BackSpace": 51, "Left": 123, "Right": 124, "Home": 115, "End": 119}
 #: Where these letters are on the keyboard, for those pressed together with other keys.
-LETTERS = {"a": 0, "s": 1, "f": 3, "z": 6, "c": 8, "v": 9, ",": 43}
-HELD = {"ctrl": Quartz.kCGEventFlagMaskCommand, "shift": Quartz.kCGEventFlagMaskShift}
+LETTERS = {"a": 0, "s": 1, "f": 3, "z": 6, "c": 8, "v": 9, "w": 13, ",": 43}
+HELD = {"ctrl": (55, Quartz.kCGEventFlagMaskCommand), "shift": (56, Quartz.kCGEventFlagMaskShift)}
 FIELDS = {"AXTextField", "AXTextArea"}
 #: How the presenter arranges what is around the squares (crates/presenter/src/arrangement.rs).
 EDGE, NAMES = 12, 28
@@ -94,26 +94,33 @@ class MacApp(App):
             app.activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
             time.sleep(0.5)
 
-    def post(self, code, text=None, flags=0):
-        for is_down in (True, False):
+    def post(self, code, text=None, flags=0, downs=(True, False)):
+        for is_down in downs:
             event = Quartz.CGEventCreateKeyboardEvent(None, code, is_down)
             if text is not None:
                 Quartz.CGEventKeyboardSetUnicodeString(event, len(text), text)
-            if flags:
-                Quartz.CGEventSetFlags(event, flags)
+            # Always, otherwise it takes over what the event before it has left behind.
+            Quartz.CGEventSetFlags(event, flags)
             Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
-            time.sleep(0.02)
+            time.sleep(0.03)
 
     def key(self, name):
+        """Keys held together are pressed one by one, as with two hands."""
         self.front()
         *held, name = name.split("+") if len(name) > 1 else [name]
         flags = 0
-        for one in held:
-            flags |= HELD[one]
+        for code, flag in (HELD[one] for one in held):
+            flags |= flag
+            self.post(code, flags=flags, downs=(True,))
         if name in CODES:
             self.post(CODES[name], flags=flags)
+        elif held:
+            self.post(LETTERS[name], flags=flags)
         else:
-            self.post(LETTERS.get(name, 0), name, flags)
+            self.post(0, name)
+        for code, flag in (HELD[one] for one in reversed(held)):
+            flags &= ~flag
+            self.post(code, flags=flags, downs=(False,))
 
     def show(self, element):
         ax.AXUIElementPerformAction(element.handle, "AXScrollToVisible")
@@ -130,10 +137,12 @@ class MacApp(App):
                   for i in range(11)]
         steps = [(Quartz.kCGEventMouseMoved, start), (kinds[0], start), *[(kinds[1], one) for one in places],
                  (kinds[2], end)]
-        for kind, place in steps:
-            Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateMouseEvent(None, kind, place, mouse))
+        for number, (kind, place) in enumerate(steps):
+            event = Quartz.CGEventCreateMouseEvent(None, kind, place, mouse)
+            Quartz.CGEventSetFlags(event, 0)
+            Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
             time.sleep(0.05)
-            if kind == kinds[1] and place == places[7]:
+            if number == 9:
                 self.shot("dragging")
 
     def draw(self, start, end):

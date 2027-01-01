@@ -1,29 +1,36 @@
-size 1200 800
-shot start
-names
 key ctrl+,
 wait 1
-shot settings
-names
-press Brown
+press Blue
 press Merida
 wait 0.5
-shot settings-changed
-key ctrl+w
+show Lilac
+shot settings
+key Escape
+wait 1
+shot after-settings
+press Open: Two players on this device
+wait 1
+shot numbers
+names
+press Back
+press Open: Coordinates
+wait 1
+shot coordinates
+names
+press Start
+wait 1
+shot coordinates-running
+press Back
 press Open: Statistics
 wait 2
+over Results
 shot statistics
-names
-over Course of your rating
-shot rating-over
 press Back
 press Open: Analysis board
 wait 1
-shot analysis
 draw e2 e4
 draw g1 f3
 draw d4 d4
-wait 0.5
 shot arrows
 type Nf3
 wait 1
@@ -32,22 +39,36 @@ type e
 shot typing
 key Escape
 key ctrl+c
-key ctrl+shift+c
+shot copied
 key ctrl+z
 wait 1
 shot undone
-names
 key ctrl+v
 wait 1
 shot pasted
+press Cancel
+press Other position…
+wait 1
+shot setup
 names
 press Clear the board
-drag White king e1
-drag Black king e8
+drag White King e1
+drag Black King e8
 wait 0.5
 shot dragged
-press White queen
+press White Queen
 tap d1
 wait 0.5
 shot queen
+press Analyze
+wait 1
+shot analyzed
+key ctrl+s
+wait 1
+shot saving
+press Back
+press Back
+press Open: Games
+wait 2
+shot games
 names
