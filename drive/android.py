@@ -1,11 +1,14 @@
 """The Android app in an emulator or on a phone, through adb. The program is the package file of a
-build for trying out, because only there the tests can read the database."""
+build for trying out, because only there the tests can read the database.
+Needs `pip install uiautomator2`, which looks at the page ten times faster than the tool of Android."""
 import pathlib
 import re
 import shlex
 import subprocess
 import time
 import xml.etree.ElementTree as tree
+
+import uiautomator2
 
 from .app import App, Element
 
@@ -24,13 +27,14 @@ def adb(*arguments, text=True, check=True, timeout=60):
 class AndroidApp(App):
     system = "android"
     has_stockfish = True
-    # Every look at the page takes seconds.
-    slowness = 3
+    # The emulator draws everything with the processor.
+    slowness = 2
 
     def __init__(self, *arguments):
         super().__init__(*arguments)
         self.is_installed = False
         self.searched = 0
+        self.eyes = None
         #: Where the squares of the board were when last looked. They are no elements of the page.
         self.squares = []
 
@@ -48,12 +52,11 @@ class AndroidApp(App):
         return bool(adb("shell", "pidof", PACKAGE, check=False).strip())
 
     def elements(self):
-        out = adb("exec-out", "uiautomator", "dump", "/dev/tty", timeout=60)
-        start, end = out.find("<?xml"), out.rfind("</hierarchy>")
-        if start < 0 or end < 0:
-            raise OSError(f"no picture of the page: {out[:200]}")
+        if self.eyes is None:
+            self.eyes = uiautomator2.connect()
+        page = self.eyes.dump_hierarchy()
         found, self.squares = [], []
-        for node in tree.fromstring(out[start:end + 12].encode()).iter("node"):
+        for node in tree.fromstring(page.encode()).iter("node"):
             if node.get("package") not in (PACKAGE, "android"):
                 continue
             box = [int(one) for one in re.findall(r"-?\d+", node.get("bounds"))]

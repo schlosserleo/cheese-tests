@@ -16,6 +16,7 @@ case "$1-$2" in
     rustup target add x86_64-linux-android aarch64-linux-android
     command -v cargo-ndk >/dev/null || cargo install --quiet --locked cargo-ndk ;;
   android-run)
+    pip3 install -q --break-system-packages uiautomator2 chess
     sdk="${ANDROID_HOME:?}"; tools="$sdk/cmdline-tools/latest/bin"; image="system-images;android-36;google_apis;x86_64"
     # Otherwise the two tools look for the phone in different folders.
     export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
@@ -30,6 +31,7 @@ case "$1-$2" in
       [ "$("$sdk/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2
     done
     "$sdk/platform-tools/adb" shell getprop ro.build.version.release
+    nohup "$sdk/platform-tools/adb" logcat '*:I' > logcat.txt 2>&1 &
     sleep 10 ;;
   windows-run) pip install -q uiautomation chess ;;
   macos-run) pip3 install -q --break-system-packages pyobjc-framework-ApplicationServices pyobjc-framework-Cocoa pyobjc-framework-Quartz chess ;;

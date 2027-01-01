@@ -78,6 +78,7 @@ class Side:
             self.app.fill(code)
             self.app.shot("code")
             self.app.press("Connect")
+            self.app.shot("connecting")
         start = time.monotonic()
         # Nothing tells the host before the friend is there, and their machine may still be starting.
         self.app.wait_for("move", 1500 if self.is_host else 120)

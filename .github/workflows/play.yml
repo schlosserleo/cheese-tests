@@ -132,6 +132,7 @@ jobs:
             pictures
             data*/log.txt
             emulator.log
+            logcat.txt
 
   play:
     needs: [plan, build]
@@ -163,3 +164,5 @@ jobs:
           path: |
             pictures
             data/log.txt
+            emulator.log
+            logcat.txt
