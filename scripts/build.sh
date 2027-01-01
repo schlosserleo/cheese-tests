@@ -11,6 +11,8 @@ case "$1" in
   android)
     # Only for the emulator. That also saves compiling Stockfish, which is only for phones.
     sed -i 's/"debug" to listOf("arm64-v8a", "x86_64")/"debug" to listOf("x86_64")/' apps/android/app/build.gradle.kts
+    # The program for phones takes ten minutes to get as small as possible. Not needed here.
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
     (cd apps/android && ./gradlew --quiet --no-daemon assembleDebug)
     cp apps/android/app/build/outputs/apk/debug/app-debug.apk ../app/cheese.apk ;;
 esac
