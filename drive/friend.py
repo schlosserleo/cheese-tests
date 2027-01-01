@@ -88,7 +88,7 @@ class Side:
                 self.app.wait_for("Your move", self.patience)
                 self.app.log(f"move {move}")
                 self.app.type(move.rstrip("+#").replace("=", ""))
-            steps.append(move.rstrip("+#"))
+            steps.append(move)
             if number + 1 == len(GAME):
                 break
             self.wait_steps(steps, f"{move}")
