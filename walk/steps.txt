@@ -1,0 +1,5 @@
+wait 3
+press Analyze
+press Open: Games
+names
+shot games
