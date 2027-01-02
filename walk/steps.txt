@@ -1,5 +1,27 @@
 wait 3
 press Analyze
 press Open: Games
+press View: Black against Stockfish (1500)
+wait 1
+shot overview
+press Go through the game
 names
-shot games
+key Right
+key Right
+shot move-2
+key Right
+key Right
+shot move-4
+key Right
+key Right
+shot move-6
+key Right
+key Right
+shot move-8
+key Right
+key Right
+shot move-10
+key Right
+key Right
+shot move-12
+names
