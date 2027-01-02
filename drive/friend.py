@@ -6,11 +6,10 @@ import time
 from . import mail
 from .app import NotThere
 
-#: Castling on both sides, taking in passing, a promotion with check, and mate. Every second pair of
-#: moves is made with the mouse, the rest is typed.
-GAME = """e4 e2e4, Nc6 b8c6, Nf3 g1f3, b6 b7b6, Be2 f1e2, Bb7 c8b7, O-O e1g1, e6 e7e6, e5 e4e5, Qe7 d8e7,
-d4 d2d4, O-O-O e8c8, a3 a2a3, d5 d7d5, exd6 e5d6, Qf6 e7f6, dxc7 d6c7, Qg6 f6g6, cxd8=Q+ c7d8,
-Nxd8 c6d8, Ne5 f3e5, Qxg2# g6g2"""
+#: For the film about cheese: the trap of the Blackburne-Kostić Gambit, with a picture after every
+#: move. Every second pair of moves is made with the mouse, the rest is typed.
+GAME = """e4 e2e4, e5 e7e5, Nf3 g1f3, Nc6 b8c6, Bc4 f1c4, Nd4 c6d4, Nxe5 f3e5, Qg5 d8g5, Nxf7 e5f7,
+Qxg2 g5g2, Rf1 h1f1, Qxe4+ g2e4, Be2 c4e2, Nf3# d4f3"""
 GAME = [tuple(one.split()) for one in GAME.split(",")]
 #: After this many moves of the game something happens.
 TAKE_BACK, LEAVE_HOST, CLOSE_GUEST, KILL_HOST, CUT_GUEST, BLINK_GUEST = 4, 7, 10, 15, 18, 20
@@ -111,11 +110,15 @@ class Side:
             is_own = (number % 2 == 0) == self.is_host
             if is_own:
                 self.app.wait_for("Your move", self.patience)
+                # For the film: the other side takes its picture of the move before.
+                time.sleep(3)
                 self.make(number)
             steps.append(move)
             if number + 1 == len(GAME):
                 break
             self.wait_steps(steps, f"{move}")
+            time.sleep(1)
+            self.app.shot(f"ply-{number + 1:02}")
             self.trick(number + 1, steps)
 
     def make(self, number):
