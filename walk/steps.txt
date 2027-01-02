@@ -1,14 +1,29 @@
-wait 3
+wait 6
+names
+shot old
+press View new cheese version
+names
+shot offered
+press Download new version
+wait 45
+names
+shot ready
+press Restart cheese
+follow
+wait 8
+names
+shot new
 press Analyze
 press Open: Games
+names
+shot games
 press View: Black against Stockfish (1500)
-wait 1
+wait 2
+names
 shot overview
 press Go through the game
-names
 key Right
 key Right
-shot move-2
 key Right
 key Right
 shot move-4
@@ -22,6 +37,7 @@ key Right
 key Right
 shot move-10
 key Right
+shot move-11
 key Right
-shot move-12
 names
+shot move-12
